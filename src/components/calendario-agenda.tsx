@@ -164,7 +164,7 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
       <aside className="rounded-2xl border bg-card p-4 sm:p-5" aria-label="Agenda do dia">
         {conta && <div className="mb-5 flex justify-end border-b pb-4">{conta}</div>}
         <div className="mb-5 rounded-xl border bg-background/70 p-3">
-          <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-bold">Assuntos e cores</h2><button type="button" aria-label="Gerenciar assuntos e cores" onClick={() => setCategoriasAberto(!categoriasAberto)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><MoreHorizontal className="size-4" /></button></div>
+          <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-bold">Assuntos e cores</h2><button type="button" aria-label="Gerenciar assuntos e cores" title="Adicionar, alterar ou excluir assuntos e cores" onClick={() => setCategoriasAberto(!categoriasAberto)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><MoreHorizontal className="size-4" /></button></div>
           <div className="mt-2 grid gap-1.5">{categorias.map((cat) => <div key={cat.id} className="flex items-center gap-2 rounded-md bg-card px-2 py-1.5 text-[10px]"><i className={`size-2.5 shrink-0 rounded-full ${CORES[cat.cor].marcador}`} /><span className="min-w-0 flex-1 truncate">{cat.nome}</span><span className="text-muted-foreground">{CORES[cat.cor].nome}</span></div>)}</div>
           {categoriasAberto && <div className="mt-3 border-t pt-3">
             <p className="mb-2 text-[10px] font-semibold text-muted-foreground">Gerenciar assuntos</p>
