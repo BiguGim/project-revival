@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Search, GraduationCap, SlidersHorizontal, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search } from "lucide-react";
 import { PaginaInterna } from "@/components/pagina-interna";
 import { cabeca } from "@/lib/cabeca";
 
@@ -20,7 +20,7 @@ const PROFESSORES: Professor[] = [
 
 export const Route = createFileRoute("/professores")({
   head: () => cabeca("Professores"),
-  component: () => <PaginaInterna titulo="Professores" trilha={[{ label: "Professores" }]}><() => <ListaProfessores /></PaginaInterna>,
+  component: () => <PaginaInterna titulo="Professores" trilha={[{ label: "Professores" }]}>{() => <ListaProfessores />}</PaginaInterna>,
 });
 
 function ListaProfessores() {
