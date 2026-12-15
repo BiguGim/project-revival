@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { q } from "@/lib/consultas";
 import { ResumoTurmas } from "@/components/resumo-turmas";
 import { CalendarioAgenda } from "@/components/calendario-agenda";
-import { ESTUDANTES_DEMO, resumoDemonstracao } from "@/lib/painel-demo";
 import { agendaMensalidades } from "@/lib/agenda";
 import { resumoTurmas } from "@/lib/turmas";
 import { aniversariantes } from "@/lib/aniversario";
@@ -98,7 +97,6 @@ function Painel({ userId }: { userId: string }) {
   const cobrar = (p: Pagamento) => linkCobranca({ cliente: clienteDoPagamento(p, alunosTurmas), pagador: p.cliente, aluno: p.aluno, referencia: p.data.slice(0, 7), vencimento: p.data, valor: p.valor, empresa });
   const envioDe = (p: Pagamento) => ({ chave: chavePagamento(p.id), aluno: p.aluno || p.cliente, referencia: p.data.slice(0, 7), vencimento: p.data, valor: p.valor });
   const [sino, setSino] = useState(false);
-  const [demonstracao, setDemonstracao] = useState(false);
   const niver = aniversariantes(alunosTurmas, hoje());
   const [urls, setUrls] = useState<Record<string, string>>({});
 
@@ -177,13 +175,8 @@ function Painel({ userId }: { userId: string }) {
         <FaixaAniversario lista={niver} />
 
         <section className="mt-6" aria-label="Resumo dos estudantes">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-foreground">Alunos e turmas</h2>
-            <button type="button" aria-pressed={demonstracao} onClick={() => setDemonstracao(!demonstracao)} className="rounded-lg border bg-card px-3 py-2 text-xs font-semibold text-secondary-foreground">{demonstracao ? "Encerrar demonstração" : "Testar com 20 estudantes"}</button>
-          </div>
-          {demonstracao && <p className="mb-3 rounded-lg bg-secondary/30 px-3 py-2 text-xs text-secondary-foreground">Demonstração: 10 meninos e 10 meninas fictícios. Os valores financeiros continuam sendo os dos cadastros reais.</p>}
-          <ResumoTurmas r={resumoDemonstracao(resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo)), demonstracao)} />
-          {demonstracao && <details className="mt-3 rounded-xl border bg-card p-4 text-sm"><summary className="cursor-pointer font-semibold">Ver os 20 estudantes de teste</summary><ul className="mt-3 grid grid-cols-2 gap-2">{ESTUDANTES_DEMO.map((a) => <li key={a.id} className="rounded-lg bg-muted px-3 py-2 text-xs">{a.nome}<span className="block text-muted-foreground">{a.genero === "masculino" ? "Masculino" : "Feminino"}</span></li>)}</ul></details>}
+          <h2 className="mb-3 text-lg font-bold text-foreground">Alunos e turmas</h2>
+          <ResumoTurmas r={resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo))} />
         </section>
 
         <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -286,7 +279,7 @@ function Painel({ userId }: { userId: string }) {
         </section>
         </div>
         <div className="dashboard-agenda">
-          <CalendarioAgenda alunos={alunosTurmas} eventos={agendaMensalidades(alunosTurmas)} demonstracao={demonstracao} conta={<AccountControls perfil />} />
+          <CalendarioAgenda alunos={alunosTurmas} eventos={agendaMensalidades(alunosTurmas)} conta={<AccountControls perfil />} />
         </div>
         </div>
       </div>
