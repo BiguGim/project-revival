@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search } from "lucide-react";
 import { Pencil, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PaginaInterna } from "@/components/pagina-interna";
@@ -64,11 +64,10 @@ function Clientes({ userId }: { userId: string }) {
             <tr key={c.id} className="border-b last:border-0 text-muted-foreground hover:bg-muted/40">
               <td className="px-3 py-3 font-medium text-foreground"><span className="flex items-center gap-2">{c.foto ? <FotoAluno path={c.foto} /> : <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">{c.nome.split(" ").map((p) => p[0]).slice(0, 2).join("").toUpperCase()}</span>}<span>{c.nome}</span></span></td>
               <td className="px-3 py-3">{c.responsavel || "—"}</td>
-              <td className="py-3">{c.documento || "—"}</td>
-              <td className="py-3">{c.celular || c.telefone || c.email || "—"}</td>
-              <td className="py-3">{resumoMensal(c.mensalidade as unknown as Mensalidade | null)}</td>
-              <td className="px-3 py-3 text-right"><span className="inline-flex items-center gap-3"><Link to="/cadastros/clientes/$id" params={{ id: c.id }} className="inline-flex items-center gap-1 text-primary-foreground"><Pencil className="h-3.5 w-3.5" />Alterar</Link></td>
-              <td className="py-3 text-right"><button onClick={() => excluir(c.id, c.nome)} className="inline-flex items-center gap-1 text-destructive"><Trash2 className="h-3.5 w-3.5" />Excluir</button></span></td>
+              <td className="px-3 py-3">{c.documento || "—"}</td>
+              <td className="px-3 py-3">{c.celular || c.telefone || c.email || "—"}</td>
+              <td className="px-3 py-3">{resumoMensal(c.mensalidade as unknown as Mensalidade | null)}</td>
+              <td className="px-3 py-3 text-right"><span className="inline-flex items-center gap-3"><Link to="/cadastros/clientes/$id" params={{ id: c.id }} className="inline-flex items-center gap-1 text-primary-foreground"><Pencil className="h-3.5 w-3.5" />Alterar</Link><button onClick={() => excluir(c.id, c.nome)} className="inline-flex items-center gap-1 text-destructive"><Trash2 className="h-3.5 w-3.5" />Excluir</button></span></td>
             </tr>
           ))}
         </tbody>
