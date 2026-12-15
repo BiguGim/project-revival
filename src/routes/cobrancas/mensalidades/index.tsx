@@ -123,27 +123,34 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   ];
   return (
     <div className="space-y-5">
+      <div className="max-w-sm">
+        <label className="relative block">
+          <span className="sr-only">Pesquisar mensalidades</span>
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input value={busca} onChange={(e) => { setBusca(e.target.value); setPagina(1); }} placeholder="Pesquisar aluno ou responsável" className="w-full rounded-full border bg-card py-2.5 pl-9 pr-4 text-sm outline-hidden shadow-sm focus:ring-2 focus:ring-primary" />
+        </label>
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><h2 className="text-xl font-bold text-foreground">Visão geral das mensalidades</h2><p className="mt-1 text-xs text-muted-foreground">Dados fictícios para demonstração · 30 estudantes · mensalidade de R$ 130,00</p></div>
         <button type="button" onClick={exportar} className="inline-flex items-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"><Download className="h-4 w-4" />Exportar planilha</button>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores financeiros">
-        {cartoes.map(({ titulo, valor, nota, icon: Icon }) => <div key={titulo} className="rounded-2xl border border-sky-100 bg-sky-100/70 p-4 text-slate-800 shadow-sm dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-100"><div className="flex items-center justify-between"><span className="text-xs font-semibold">{titulo}</span><Icon className="h-5 w-5 opacity-70" /></div><p className="mt-3 text-2xl font-bold tracking-tight">{valor}</p><p className="mt-1 text-xs opacity-70">{nota}</p></div>)}
-      </section>
-
-      <section className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(15rem,0.8fr)]">
+      <section className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(18rem,0.9fr)]" aria-label="Gráfico de recebimentos e indicadores financeiros">
         <div className="rounded-3xl border bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold text-foreground">Recebimentos</h3><p className="text-xs text-muted-foreground">Valores de mensalidades recebidos por dia ou por mês</p></div><div className="flex rounded-xl border bg-muted/50 p-1"><button type="button" onClick={() => setVisaoGrafico("dias")} className={"rounded-lg px-3 py-1.5 text-xs font-semibold " + (visaoGrafico === "dias" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}>Por dia</button><button type="button" onClick={() => setVisaoGrafico("meses")} className={"rounded-lg px-3 py-1.5 text-xs font-semibold " + (visaoGrafico === "meses" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}>Por mês</button></div></div>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%"><AreaChart data={grafico} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="corRecebimentos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#facc15" stopOpacity={0.42} /><stop offset="100%" stopColor="#facc15" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" opacity={0.1} /><XAxis dataKey="periodo" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} interval={visaoGrafico === "dias" ? 4 : 0} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} tickFormatter={(v) => "R$" + v} width={58} /><Tooltip formatter={(v) => brl(Number(v))} labelFormatter={(l) => (visaoGrafico === "dias" ? "Dia: " : "Mês: ") + l} /><Area type="monotone" dataKey="valor" name="Recebido" stroke="#eab308" strokeWidth={2.5} fill="url(#corRecebimentos)" /></AreaChart></ResponsiveContainer>
           </div>
         </div>
-        <div className="rounded-3xl border bg-card p-5">
-          <h3 className="font-bold text-foreground">Resumo dos status</h3><p className="text-xs text-muted-foreground">Distribuição dos 30 registros fictícios</p>
-          <div className="mt-5 space-y-4">{(["Pago", "Pendente", "Atrasado"] as Status[]).map((s) => { const n = DEMO_ALUNOS.filter((a) => a.status === s).length; const cls = s === "Pago" ? "bg-emerald-500" : s === "Pendente" ? "bg-amber-400" : "bg-rose-500"; return <div key={s}><div className="flex justify-between text-sm"><span className="font-medium text-foreground">{s}</span><span className="text-muted-foreground">{n} alunos</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className={cls + " h-full rounded-full"} style={{ width: (n / 30 * 100) + "%" }} /></div></div>; })}</div>
-          <p className="mt-6 rounded-xl bg-muted/70 p-3 text-xs leading-relaxed text-muted-foreground">Os estudantes desta tela são temporários. Nenhum cadastro real ou lançamento financeiro foi criado ou alterado.</p>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Indicadores financeiros">
+          {cartoes.map(({ titulo, valor, nota, icon: Icon }) => <div key={titulo} className="flex min-h-36 flex-col justify-between rounded-2xl border border-sky-100 bg-sky-100/70 p-4 text-slate-800 shadow-sm dark:border-sky-900 dark:bg-sky-950/50 dark:text-sky-100"><div className="flex items-center justify-between gap-2"><span className="text-xs font-semibold">{titulo}</span><Icon className="h-5 w-5 shrink-0 opacity-70" /></div><p className="mt-3 text-2xl font-bold tracking-tight">{valor}</p><p className="mt-1 text-xs opacity-70">{nota}</p></div>)}
         </div>
+      </section>
+
+      <section className="rounded-3xl border bg-card p-5">
+        <h3 className="font-bold text-foreground">Resumo dos status</h3><p className="text-xs text-muted-foreground">Distribuição dos 30 registros fictícios</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">{(["Pago", "Pendente", "Atrasado"] as Status[]).map((s) => { const n = DEMO_ALUNOS.filter((a) => a.status === s).length; const cls = s === "Pago" ? "bg-emerald-500" : s === "Pendente" ? "bg-amber-400" : "bg-rose-500"; return <div key={s}><div className="flex justify-between text-sm"><span className="font-medium text-foreground">{s}</span><span className="text-muted-foreground">{n} alunos</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className={cls + " h-full rounded-full"} style={{ width: (n / 30 * 100) + "%" }} /></div></div>; })}</div>
+        <p className="mt-5 rounded-xl bg-muted/70 p-3 text-xs leading-relaxed text-muted-foreground">Os estudantes desta tela são temporários. Nenhum cadastro real ou lançamento financeiro foi criado ou alterado.</p>
       </section>
 
       <section className="rounded-3xl border bg-card p-4 sm:p-5">
