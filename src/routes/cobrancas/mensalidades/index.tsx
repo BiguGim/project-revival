@@ -45,8 +45,7 @@ const DEMO_ALUNOS: AlunoDemo[] = NOMES.map((nome, i) => {
   const mes = new Date(DATA_BASE.getFullYear(), DATA_BASE.getMonth() - (i % 12), 1);
   const diaVencimento = [5, 10, 15, 20, 25][i % 5];
   const vencimento = ISO(new Date(mes.getFullYear(), mes.getMonth(), diaVencimento));
-  const mesAtual = vencimento.slice(0, 7) === HOJE.slice(0, 7);
-  const status: Status = mesAtual && diaVencimento > DATA_BASE.getDate() ? (i % 3 === 0 ? "Pendente" : "Pago") : i % 6 === 0 ? "Atrasado" : "Pago";
+  const status: Status = vencimento > HOJE ? "Pendente" : vencimento < HOJE && i % 6 === 0 ? "Atrasado" : "Pago";
   const pagamento = status === "Pago" ? ISO(new Date(mes.getFullYear(), mes.getMonth(), Math.max(1, diaVencimento - (i % 3)))) : "—";
   const t = TURMAS[i % TURMAS.length];
   return {
@@ -65,7 +64,7 @@ const rotuloMes = (m: string) => new Date(m + "-15T12:00:00").toLocaleDateString
 
 function FinanceiroMensalidades({ userId }: { userId: string }) {
   const { data: horarios = [] } = useQuery(q.turmas(userId));
-  const [periodo, setPeriodo] = useState<Periodo>("mes");
+  const [periodo, setPeriodo] = useState<Periodo>("ano");
   const [dataFiltro, setDataFiltro] = useState(HOJE);
   const [turma, setTurma] = useState("Todas");
   const [status, setStatus] = useState("Todos");
