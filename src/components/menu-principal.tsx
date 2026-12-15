@@ -1,6 +1,6 @@
 import { Link, useRouterState, type LinkProps } from "@tanstack/react-router";
 import { useState } from "react";
-import { Gauge, AppWindow, CircleDollarSign, FileText, BarChart3, Settings, GraduationCap, ChevronDown, Clock, ClipboardCheck, NotebookPen, Menu, CalendarDays } from "lucide-react";
+import { Gauge, AppWindow, CircleDollarSign, FileText, BarChart3, Settings, GraduationCap, ChevronDown, Clock, ClipboardCheck, NotebookPen, Menu, CalendarDays, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -9,12 +9,13 @@ type Item = { label: string; icon: typeof Gauge; to?: Rota; base?: string; sub?:
 
 const ITENS: Item[] = [
   { to: "/", label: "Painel", icon: Gauge },
+  { to: "/professores", label: "Professores", icon: GraduationCap },
+  { to: "/cadastros/clientes", label: "Alunos", icon: Users },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
   {
     label: "Cadastros", icon: AppWindow, base: "/cadastros",
     sub: [
       { label: "Empresa", to: "/cadastros/empresa" },
-      { label: "Alunos", to: "/cadastros/clientes" },
       { label: "Colégios", to: "/cadastros/colegios" },
       { label: "Serviços", to: "/cadastros/servicos" },
       { label: "Planos", to: "/cadastros/planos" },
