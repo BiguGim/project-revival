@@ -30,6 +30,22 @@
  */
 
 @theme inline {
+  --color-student-boy: var(--student-boy);
+  --color-student-girl: var(--student-girl);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-document: var(--document);
+  --color-document-foreground: var(--document-foreground);
+  --color-stamp: var(--stamp);
+  --color-google-surface: var(--google-surface);
+  --color-google-border: var(--google-border);
+  --color-google-foreground: var(--google-foreground);
+
+  --color-diario-fds: var(--diario-fds);
+  --color-diario-fds-foreground: var(--diario-fds-foreground);
+  --color-diario-linha: var(--diario-linha);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -62,6 +78,20 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-pix: var(--pix);
+  --color-pix-foreground: var(--pix-foreground);
+  --color-card-pay: var(--card-pay);
+  --color-card-pay-foreground: var(--card-pay-foreground);
+  --color-cash: var(--cash);
+  --color-cash-foreground: var(--cash-foreground);
+  --color-manha: var(--manha);
+  --color-manha-foreground: var(--manha-foreground);
+  --color-tarde: var(--tarde);
+  --color-tarde-foreground: var(--tarde-foreground);
+  --color-noite: var(--noite);
+  --color-noite-foreground: var(--noite-foreground);
+  --shadow-glow: 0 10px 30px -10px color-mix(in oklab, var(--primary) 60%, transparent);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -73,42 +103,71 @@
 }
 
 :root {
+  --student-boy: oklch(0.84 0.10 219);
+  --student-girl: oklch(0.86 0.15 94);
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.554 0.046 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
+  --background: oklch(0.97893 0.00287 264.542);
+  --foreground: oklch(0.31753 0.01102 271.055);
+  --pix: oklch(0.91203 0.05246 219.251);
+  --pix-foreground: oklch(0.37103 0.04462 225.623);
+  --card-pay: oklch(0.86835 0.06752 285.838);
+  --card-pay-foreground: oklch(0.33940 0.04698 287.003);
+  --cash: oklch(0.91175 0.12528 96.421);
+  --cash-foreground: oklch(0.38429 0.05474 94.142);
+  --manha: oklch(0.91203 0.05246 219.251);
+  --manha-foreground: oklch(0.37103 0.04462 225.623);
+  --tarde: oklch(0.91175 0.12528 96.421);
+  --tarde-foreground: oklch(0.38429 0.05474 94.142);
+  --noite: oklch(0.86835 0.06752 285.838);
+  --noite-foreground: oklch(0.33940 0.04698 287.003);
+  --card: oklch(1.00000 0.00000 89.876);
+  --card-foreground: oklch(0.31753 0.01102 271.055);
+  --popover: oklch(1.00000 0.00000 89.876);
+  --popover-foreground: oklch(0.31753 0.01102 271.055);
+  --primary: oklch(0.91203 0.05246 219.251);
+  --primary-foreground: oklch(0.37103 0.04462 225.623);
+  --secondary: oklch(0.86835 0.06752 285.838);
+  --secondary-foreground: oklch(0.33940 0.04698 287.003);
+  --muted: oklch(0.96348 0.00455 258.325);
+  --diario-fds: oklch(0.97507 0.01282 221.424);
+  --diario-fds-foreground: oklch(0.37103 0.04462 225.623);
+  --diario-linha: oklch(0.88763 0.01178 264.506);
+  --muted-foreground: oklch(0.52526 0.01793 257.236);
+  --accent: oklch(0.91175 0.12528 96.421);
+  --accent-foreground: oklch(0.38429 0.05474 94.142);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --border: oklch(0.93724 0.00835 271.325);
+  --input: oklch(0.88763 0.01178 264.506);
+  --ring: oklch(0.79104 0.09474 221.338);
+  --chart-1: oklch(0.91203 0.05246 219.251);
+  --chart-2: oklch(0.91175 0.12528 96.421);
+  --chart-3: oklch(0.86835 0.06752 285.838);
+  --chart-4: oklch(0.79104 0.09474 221.338);
+  --chart-5: oklch(0.85816 0.12777 97.685);
+  --sidebar: oklch(1.00000 0.00000 89.876);
+  --sidebar-foreground: oklch(0.31753 0.01102 271.055);
+  --sidebar-primary: oklch(0.91203 0.05246 219.251);
+  --sidebar-primary-foreground: oklch(0.37103 0.04462 225.623);
+  --sidebar-accent: oklch(0.96028 0.02002 289.084);
+  --sidebar-accent-foreground: oklch(0.33940 0.04698 287.003);
+  --sidebar-border: oklch(0.93724 0.00835 271.325);
+  --sidebar-ring: oklch(0.79104 0.09474 221.338);
+  --warning: oklch(0.97084 0.03982 96.228);
+  --warning-foreground: oklch(0.45048 0.07491 92.537);
+  --success: oklch(0.72145 0.12971 178.647);
+  --success-foreground: oklch(1.00000 0.00000 89.876);
+  --document: oklch(1.00000 0.00000 89.876);
+  --document-foreground: oklch(0.31753 0.01102 271.055);
+  --stamp: oklch(0.56031 0.07583 238.026);
+  --google-surface: oklch(1.00000 0.00000 89.876);
+  --google-border: oklch(0.56604 0.00472 157.095);
+  --google-foreground: oklch(0.23929 0.00000 89.876);
 }
 
 .dark {
+  --student-boy: oklch(0.84 0.10 219);
+  --student-girl: oklch(0.86 0.15 94);
   color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
@@ -121,6 +180,9 @@
   --secondary: oklch(0.279 0.041 260.031);
   --secondary-foreground: oklch(0.984 0.003 247.858);
   --muted: oklch(0.279 0.041 260.031);
+  --diario-fds: oklch(0.38 0.07 240);
+  --diario-fds-foreground: oklch(0.9 0.04 235);
+  --diario-linha: oklch(1 0 0 / 20%);
   --muted-foreground: oklch(0.704 0.04 256.788);
   --accent: oklch(0.279 0.041 260.031);
   --accent-foreground: oklch(0.984 0.003 247.858);
@@ -153,4 +215,103 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
+}
+
+@theme {
+  --animate-confete: confete-cai 3s linear infinite;
+  @keyframes confete-cai {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(16rem) rotate(540deg); opacity: 0.2; }
+  }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #recibo-print, #recibo-print * { visibility: visible; }
+  #recibo-print { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: none; }
+  #recibo-print * { print-color-adjust: exact; }
+  @page recibo { size: A4 portrait; }
+  #recibo-print { page: recibo; }
+}
+
+@media print {
+  #historico-print, #historico-print * { visibility: visible; }
+  #historico-print { position: absolute; left: 0; top: 0; width: 100%; border: none; page: historico; }
+  #historico-print * { print-color-adjust: exact; }
+  @page historico { size: A4 portrait; }
+}
+
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  body * { visibility: hidden; }
+  #diario-impressao, #diario-impressao * { visibility: visible; }
+  #diario-impressao { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  #diario-impressao * { print-color-adjust: exact; }
+  .sem-impressao { display: none !important; }
+}
+
+@media print {
+  #ficha-print, #ficha-print * { visibility: visible; }
+  #ficha-print { position: absolute; left: 0; top: 0; width: 100%; border: none; page: ficha; }
+  #ficha-print * { print-color-adjust: exact; }
+  @page ficha { size: A4 portrait; }
+}
+
+/* Contrato de matrícula: o modal fica direto no body, então na impressão só ele aparece e pode ocupar várias páginas. */
+@media print {
+  body:has(#contrato-print) > *:not(.contrato-fundo) { display: none !important; }
+  .contrato-fundo, .contrato-caixa { position: static !important; display: block !important; max-height: none !important; max-width: none !important; overflow: visible !important; padding: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; animation: none !important; }
+  #contrato-print, #contrato-print * { visibility: visible; }
+  #contrato-print { border: none; margin: 0; page: contrato; }
+  #contrato-print * { print-color-adjust: exact; }
+  @page contrato { size: A4 portrait; margin: 12mm; }
+}
+@media print {
+  .contrato-caixa > *:not(#contrato-print) { display: none !important; }
+  #contrato-print { padding: 0 !important; }
+}
+
+/* Documentos da página Relatórios (declaração anual, desempenho do aluno). */
+@media print {
+  #relatorio-print, #relatorio-print * { visibility: visible; }
+  #relatorio-print { position: absolute; left: 0; top: 0; width: 100%; border: none; page: relatorio; }
+  #relatorio-print * { print-color-adjust: exact; }
+  @page relatorio { size: A4 portrait; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; } }
+
+:root { --app-sidebar-width: 15rem; }
+.app-sidebar { display: none; }
+.app-page-content { min-width: 0; max-width: 76rem; margin-inline: auto; }
+.sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 1.5rem 1.25rem; color: var(--sidebar-foreground); font-size: 0.9375rem; font-weight: 800; line-height: 1.45; }
+.sidebar-links { padding: 0.5rem 0.875rem 1.5rem; }
+.sidebar-caption { margin: 0.25rem 0.75rem 1rem; color: var(--muted-foreground); text-transform: uppercase; font-size: 0.6875rem; }
+.sidebar-link { width: 100%; min-height: 2.75rem; height: auto; justify-content: flex-start; gap: 0.75rem; padding: 0.75rem; margin-bottom: 0.25rem; white-space: normal; text-align: left; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); border-radius: 0.375rem; }
+.sidebar-link:hover { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
+.sidebar-link[data-active="true"] { background: var(--sidebar-primary); color: var(--sidebar-primary-foreground); }
+.sidebar-link svg { width: 1.125rem; height: 1.125rem; }
+.sidebar-submenu { margin: 0.375rem 0 0.75rem 1.3125rem; padding-left: 1rem; border-left: 1px solid var(--sidebar-border); }
+.sidebar-sublink { display: block; padding: 0.5rem 0.625rem; border-radius: 0.375rem; font-size: 0.8125rem; line-height: 1.5; color: var(--muted-foreground); }
+.sidebar-sublink:hover, .sidebar-sublink[data-active="true"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
+.app-mobile-navigation { display: flex; align-items: center; gap: 0.5rem; padding-inline: 1rem; border-bottom: 1px solid var(--sidebar-border); background: var(--sidebar); }
+.app-mobile-navigation .sidebar-brand { padding: 1rem 0.5rem; }
+.sidebar-drawer { width: min(18rem, 85vw); padding: 0; overflow-y: auto; background: var(--sidebar); }
+@media (min-width: 1024px) {
+  .app-navigation { width: var(--app-sidebar-width); position: fixed; inset: 0 auto 0 0; z-index: 30; }
+  .app-sidebar { display: flex; flex-direction: column; height: 100dvh; overflow-y: auto; border-right: 1px solid var(--sidebar-border); background: var(--sidebar); }
+  .app-mobile-navigation { display: none; }
+  .app-navigation ~ .app-page-content { margin-left: var(--app-sidebar-width); margin-right: 0; max-width: none; }
+}
+@media print { .app-navigation { display: none; } .app-navigation ~ .app-page-content { margin: 0; } }
+
+.dashboard-layout { display: grid; gap: 1.25rem; align-items: start; }
+.dashboard-agenda { min-width: 0; }
+@media (min-width: 1200px) {
+  .dashboard-layout { grid-template-columns: minmax(0, 1fr) 19rem; }
+  .dashboard-agenda { position: sticky; top: 2rem; }
+  .student-summary-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .student-summary-cards > div { padding: 1rem 0.75rem; }
+  .student-summary-cards .text-2xl { font-size: clamp(0.9rem, 1.25vw, 1.5rem); }
+  .student-summary-cards .text-sm { font-size: 0.6875rem; }
 }

@@ -10,33 +10,416 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdministracaoRouteImport } from './routes/administracao'
+import { Route as CalendarioRouteImport } from './routes/calendario'
+import { Route as ContaRouteImport } from './routes/conta'
+import { Route as DiarioRouteImport } from './routes/diario'
+import { Route as InformacoesRouteImport } from './routes/informacoes'
+import { Route as NotaFiscalRouteImport } from './routes/nota-fiscal'
+import { Route as RelatoriosRouteImport } from './routes/relatorios'
+import { Route as TurmasRouteImport } from './routes/turmas'
+import { Route as CadastrosEmpresaRouteImport } from './routes/cadastros/empresa'
+import { Route as CadastrosPlanosRouteImport } from './routes/cadastros/planos'
+import { Route as CobrancasDespesasRouteImport } from './routes/cobrancas/despesas'
+import { Route as CobrancasParcelamentosRouteImport } from './routes/cobrancas/parcelamentos'
+import { Route as CadastrosClientesIndexRouteImport } from './routes/cadastros/clientes/index'
+import { Route as CadastrosClientesIdRouteImport } from './routes/cadastros/clientes/$id'
+import { Route as CadastrosClientesNovoRouteImport } from './routes/cadastros/clientes/novo'
+import { Route as CadastrosColegiosIndexRouteImport } from './routes/cadastros/colegios/index'
+import { Route as CadastrosColegiosIdRouteImport } from './routes/cadastros/colegios/$id'
+import { Route as CadastrosColegiosNovoRouteImport } from './routes/cadastros/colegios/novo'
+import { Route as CadastrosServicosIndexRouteImport } from './routes/cadastros/servicos/index'
+import { Route as CadastrosServicosIdRouteImport } from './routes/cadastros/servicos/$id'
+import { Route as CadastrosServicosNovoRouteImport } from './routes/cadastros/servicos/novo'
+import { Route as CobrancasAvulsasIndexRouteImport } from './routes/cobrancas/avulsas/index'
+import { Route as CobrancasAvulsasNovaRouteImport } from './routes/cobrancas/avulsas/nova'
+import { Route as CobrancasCarnesIndexRouteImport } from './routes/cobrancas/carnes/index'
+import { Route as CobrancasCarnesNovoRouteImport } from './routes/cobrancas/carnes/novo'
+import { Route as CobrancasLinksIndexRouteImport } from './routes/cobrancas/links/index'
+import { Route as CobrancasLinksNovoRouteImport } from './routes/cobrancas/links/novo'
+import { Route as CobrancasMensalidadesIndexRouteImport } from './routes/cobrancas/mensalidades/index'
+import { Route as CobrancasMensalidadesNovaRouteImport } from './routes/cobrancas/mensalidades/nova'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdministracaoRoute = AdministracaoRouteImport.update({
+  id: '/administracao',
+  path: '/administracao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CalendarioRoute = CalendarioRouteImport.update({
+  id: '/calendario',
+  path: '/calendario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContaRoute = ContaRouteImport.update({
+  id: '/conta',
+  path: '/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiarioRoute = DiarioRouteImport.update({
+  id: '/diario',
+  path: '/diario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InformacoesRoute = InformacoesRouteImport.update({
+  id: '/informacoes',
+  path: '/informacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotaFiscalRoute = NotaFiscalRouteImport.update({
+  id: '/nota-fiscal',
+  path: '/nota-fiscal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RelatoriosRoute = RelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TurmasRoute = TurmasRouteImport.update({
+  id: '/turmas',
+  path: '/turmas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosEmpresaRoute = CadastrosEmpresaRouteImport.update({
+  id: '/cadastros/empresa',
+  path: '/cadastros/empresa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosPlanosRoute = CadastrosPlanosRouteImport.update({
+  id: '/cadastros/planos',
+  path: '/cadastros/planos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasDespesasRoute = CobrancasDespesasRouteImport.update({
+  id: '/cobrancas/despesas',
+  path: '/cobrancas/despesas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasParcelamentosRoute = CobrancasParcelamentosRouteImport.update({
+  id: '/cobrancas/parcelamentos',
+  path: '/cobrancas/parcelamentos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosClientesIndexRoute = CadastrosClientesIndexRouteImport.update({
+  id: '/cadastros/clientes/',
+  path: '/cadastros/clientes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosClientesIdRoute = CadastrosClientesIdRouteImport.update({
+  id: '/cadastros/clientes/$id',
+  path: '/cadastros/clientes/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosClientesNovoRoute = CadastrosClientesNovoRouteImport.update({
+  id: '/cadastros/clientes/novo',
+  path: '/cadastros/clientes/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosColegiosIndexRoute = CadastrosColegiosIndexRouteImport.update({
+  id: '/cadastros/colegios/',
+  path: '/cadastros/colegios/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosColegiosIdRoute = CadastrosColegiosIdRouteImport.update({
+  id: '/cadastros/colegios/$id',
+  path: '/cadastros/colegios/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosColegiosNovoRoute = CadastrosColegiosNovoRouteImport.update({
+  id: '/cadastros/colegios/novo',
+  path: '/cadastros/colegios/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosServicosIndexRoute = CadastrosServicosIndexRouteImport.update({
+  id: '/cadastros/servicos/',
+  path: '/cadastros/servicos/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosServicosIdRoute = CadastrosServicosIdRouteImport.update({
+  id: '/cadastros/servicos/$id',
+  path: '/cadastros/servicos/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrosServicosNovoRoute = CadastrosServicosNovoRouteImport.update({
+  id: '/cadastros/servicos/novo',
+  path: '/cadastros/servicos/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasAvulsasIndexRoute = CobrancasAvulsasIndexRouteImport.update({
+  id: '/cobrancas/avulsas/',
+  path: '/cobrancas/avulsas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasAvulsasNovaRoute = CobrancasAvulsasNovaRouteImport.update({
+  id: '/cobrancas/avulsas/nova',
+  path: '/cobrancas/avulsas/nova',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasCarnesIndexRoute = CobrancasCarnesIndexRouteImport.update({
+  id: '/cobrancas/carnes/',
+  path: '/cobrancas/carnes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasCarnesNovoRoute = CobrancasCarnesNovoRouteImport.update({
+  id: '/cobrancas/carnes/novo',
+  path: '/cobrancas/carnes/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasLinksIndexRoute = CobrancasLinksIndexRouteImport.update({
+  id: '/cobrancas/links/',
+  path: '/cobrancas/links/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasLinksNovoRoute = CobrancasLinksNovoRouteImport.update({
+  id: '/cobrancas/links/novo',
+  path: '/cobrancas/links/novo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CobrancasMensalidadesIndexRoute =
+  CobrancasMensalidadesIndexRouteImport.update({
+    id: '/cobrancas/mensalidades/',
+    path: '/cobrancas/mensalidades/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CobrancasMensalidadesNovaRoute =
+  CobrancasMensalidadesNovaRouteImport.update({
+    id: '/cobrancas/mensalidades/nova',
+    path: '/cobrancas/mensalidades/nova',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/administracao': typeof AdministracaoRoute
+  '/calendario': typeof CalendarioRoute
+  '/conta': typeof ContaRoute
+  '/diario': typeof DiarioRoute
+  '/informacoes': typeof InformacoesRoute
+  '/nota-fiscal': typeof NotaFiscalRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/turmas': typeof TurmasRoute
+  '/cadastros/empresa': typeof CadastrosEmpresaRoute
+  '/cadastros/planos': typeof CadastrosPlanosRoute
+  '/cobrancas/despesas': typeof CobrancasDespesasRoute
+  '/cobrancas/parcelamentos': typeof CobrancasParcelamentosRoute
+  '/cadastros/clientes/$id': typeof CadastrosClientesIdRoute
+  '/cadastros/clientes/novo': typeof CadastrosClientesNovoRoute
+  '/cadastros/colegios/$id': typeof CadastrosColegiosIdRoute
+  '/cadastros/colegios/novo': typeof CadastrosColegiosNovoRoute
+  '/cadastros/servicos/$id': typeof CadastrosServicosIdRoute
+  '/cadastros/servicos/novo': typeof CadastrosServicosNovoRoute
+  '/cobrancas/avulsas/nova': typeof CobrancasAvulsasNovaRoute
+  '/cobrancas/carnes/novo': typeof CobrancasCarnesNovoRoute
+  '/cobrancas/links/novo': typeof CobrancasLinksNovoRoute
+  '/cobrancas/mensalidades/nova': typeof CobrancasMensalidadesNovaRoute
+  '/cadastros/clientes/': typeof CadastrosClientesIndexRoute
+  '/cadastros/colegios/': typeof CadastrosColegiosIndexRoute
+  '/cadastros/servicos/': typeof CadastrosServicosIndexRoute
+  '/cobrancas/avulsas/': typeof CobrancasAvulsasIndexRoute
+  '/cobrancas/carnes/': typeof CobrancasCarnesIndexRoute
+  '/cobrancas/links/': typeof CobrancasLinksIndexRoute
+  '/cobrancas/mensalidades/': typeof CobrancasMensalidadesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/administracao': typeof AdministracaoRoute
+  '/calendario': typeof CalendarioRoute
+  '/conta': typeof ContaRoute
+  '/diario': typeof DiarioRoute
+  '/informacoes': typeof InformacoesRoute
+  '/nota-fiscal': typeof NotaFiscalRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/turmas': typeof TurmasRoute
+  '/cadastros/empresa': typeof CadastrosEmpresaRoute
+  '/cadastros/planos': typeof CadastrosPlanosRoute
+  '/cobrancas/despesas': typeof CobrancasDespesasRoute
+  '/cobrancas/parcelamentos': typeof CobrancasParcelamentosRoute
+  '/cadastros/clientes/$id': typeof CadastrosClientesIdRoute
+  '/cadastros/clientes/novo': typeof CadastrosClientesNovoRoute
+  '/cadastros/colegios/$id': typeof CadastrosColegiosIdRoute
+  '/cadastros/colegios/novo': typeof CadastrosColegiosNovoRoute
+  '/cadastros/servicos/$id': typeof CadastrosServicosIdRoute
+  '/cadastros/servicos/novo': typeof CadastrosServicosNovoRoute
+  '/cobrancas/avulsas/nova': typeof CobrancasAvulsasNovaRoute
+  '/cobrancas/carnes/novo': typeof CobrancasCarnesNovoRoute
+  '/cobrancas/links/novo': typeof CobrancasLinksNovoRoute
+  '/cobrancas/mensalidades/nova': typeof CobrancasMensalidadesNovaRoute
+  '/cadastros/clientes': typeof CadastrosClientesIndexRoute
+  '/cadastros/colegios': typeof CadastrosColegiosIndexRoute
+  '/cadastros/servicos': typeof CadastrosServicosIndexRoute
+  '/cobrancas/avulsas': typeof CobrancasAvulsasIndexRoute
+  '/cobrancas/carnes': typeof CobrancasCarnesIndexRoute
+  '/cobrancas/links': typeof CobrancasLinksIndexRoute
+  '/cobrancas/mensalidades': typeof CobrancasMensalidadesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/administracao': typeof AdministracaoRoute
+  '/calendario': typeof CalendarioRoute
+  '/conta': typeof ContaRoute
+  '/diario': typeof DiarioRoute
+  '/informacoes': typeof InformacoesRoute
+  '/nota-fiscal': typeof NotaFiscalRoute
+  '/relatorios': typeof RelatoriosRoute
+  '/turmas': typeof TurmasRoute
+  '/cadastros/empresa': typeof CadastrosEmpresaRoute
+  '/cadastros/planos': typeof CadastrosPlanosRoute
+  '/cobrancas/despesas': typeof CobrancasDespesasRoute
+  '/cobrancas/parcelamentos': typeof CobrancasParcelamentosRoute
+  '/cadastros/clientes/$id': typeof CadastrosClientesIdRoute
+  '/cadastros/clientes/novo': typeof CadastrosClientesNovoRoute
+  '/cadastros/colegios/$id': typeof CadastrosColegiosIdRoute
+  '/cadastros/colegios/novo': typeof CadastrosColegiosNovoRoute
+  '/cadastros/servicos/$id': typeof CadastrosServicosIdRoute
+  '/cadastros/servicos/novo': typeof CadastrosServicosNovoRoute
+  '/cobrancas/avulsas/nova': typeof CobrancasAvulsasNovaRoute
+  '/cobrancas/carnes/novo': typeof CobrancasCarnesNovoRoute
+  '/cobrancas/links/novo': typeof CobrancasLinksNovoRoute
+  '/cobrancas/mensalidades/nova': typeof CobrancasMensalidadesNovaRoute
+  '/cadastros/clientes/': typeof CadastrosClientesIndexRoute
+  '/cadastros/colegios/': typeof CadastrosColegiosIndexRoute
+  '/cadastros/servicos/': typeof CadastrosServicosIndexRoute
+  '/cobrancas/avulsas/': typeof CobrancasAvulsasIndexRoute
+  '/cobrancas/carnes/': typeof CobrancasCarnesIndexRoute
+  '/cobrancas/links/': typeof CobrancasLinksIndexRoute
+  '/cobrancas/mensalidades/': typeof CobrancasMensalidadesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/administracao'
+    | '/calendario'
+    | '/conta'
+    | '/diario'
+    | '/informacoes'
+    | '/nota-fiscal'
+    | '/relatorios'
+    | '/turmas'
+    | '/cadastros/empresa'
+    | '/cadastros/planos'
+    | '/cobrancas/despesas'
+    | '/cobrancas/parcelamentos'
+    | '/cadastros/clientes/$id'
+    | '/cadastros/clientes/novo'
+    | '/cadastros/colegios/$id'
+    | '/cadastros/colegios/novo'
+    | '/cadastros/servicos/$id'
+    | '/cadastros/servicos/novo'
+    | '/cobrancas/avulsas/nova'
+    | '/cobrancas/carnes/novo'
+    | '/cobrancas/links/novo'
+    | '/cobrancas/mensalidades/nova'
+    | '/cadastros/clientes/'
+    | '/cadastros/colegios/'
+    | '/cadastros/servicos/'
+    | '/cobrancas/avulsas/'
+    | '/cobrancas/carnes/'
+    | '/cobrancas/links/'
+    | '/cobrancas/mensalidades/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/administracao'
+    | '/calendario'
+    | '/conta'
+    | '/diario'
+    | '/informacoes'
+    | '/nota-fiscal'
+    | '/relatorios'
+    | '/turmas'
+    | '/cadastros/empresa'
+    | '/cadastros/planos'
+    | '/cobrancas/despesas'
+    | '/cobrancas/parcelamentos'
+    | '/cadastros/clientes/$id'
+    | '/cadastros/clientes/novo'
+    | '/cadastros/colegios/$id'
+    | '/cadastros/colegios/novo'
+    | '/cadastros/servicos/$id'
+    | '/cadastros/servicos/novo'
+    | '/cobrancas/avulsas/nova'
+    | '/cobrancas/carnes/novo'
+    | '/cobrancas/links/novo'
+    | '/cobrancas/mensalidades/nova'
+    | '/cadastros/clientes'
+    | '/cadastros/colegios'
+    | '/cadastros/servicos'
+    | '/cobrancas/avulsas'
+    | '/cobrancas/carnes'
+    | '/cobrancas/links'
+    | '/cobrancas/mensalidades'
+  id:
+    | '__root__'
+    | '/'
+    | '/administracao'
+    | '/calendario'
+    | '/conta'
+    | '/diario'
+    | '/informacoes'
+    | '/nota-fiscal'
+    | '/relatorios'
+    | '/turmas'
+    | '/cadastros/empresa'
+    | '/cadastros/planos'
+    | '/cobrancas/despesas'
+    | '/cobrancas/parcelamentos'
+    | '/cadastros/clientes/$id'
+    | '/cadastros/clientes/novo'
+    | '/cadastros/colegios/$id'
+    | '/cadastros/colegios/novo'
+    | '/cadastros/servicos/$id'
+    | '/cadastros/servicos/novo'
+    | '/cobrancas/avulsas/nova'
+    | '/cobrancas/carnes/novo'
+    | '/cobrancas/links/novo'
+    | '/cobrancas/mensalidades/nova'
+    | '/cadastros/clientes/'
+    | '/cadastros/colegios/'
+    | '/cadastros/servicos/'
+    | '/cobrancas/avulsas/'
+    | '/cobrancas/carnes/'
+    | '/cobrancas/links/'
+    | '/cobrancas/mensalidades/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdministracaoRoute: typeof AdministracaoRoute
+  CalendarioRoute: typeof CalendarioRoute
+  ContaRoute: typeof ContaRoute
+  DiarioRoute: typeof DiarioRoute
+  InformacoesRoute: typeof InformacoesRoute
+  NotaFiscalRoute: typeof NotaFiscalRoute
+  RelatoriosRoute: typeof RelatoriosRoute
+  TurmasRoute: typeof TurmasRoute
+  CadastrosEmpresaRoute: typeof CadastrosEmpresaRoute
+  CadastrosPlanosRoute: typeof CadastrosPlanosRoute
+  CobrancasDespesasRoute: typeof CobrancasDespesasRoute
+  CobrancasParcelamentosRoute: typeof CobrancasParcelamentosRoute
+  CadastrosClientesIdRoute: typeof CadastrosClientesIdRoute
+  CadastrosClientesNovoRoute: typeof CadastrosClientesNovoRoute
+  CadastrosColegiosIdRoute: typeof CadastrosColegiosIdRoute
+  CadastrosColegiosNovoRoute: typeof CadastrosColegiosNovoRoute
+  CadastrosServicosIdRoute: typeof CadastrosServicosIdRoute
+  CadastrosServicosNovoRoute: typeof CadastrosServicosNovoRoute
+  CobrancasAvulsasNovaRoute: typeof CobrancasAvulsasNovaRoute
+  CobrancasCarnesNovoRoute: typeof CobrancasCarnesNovoRoute
+  CobrancasLinksNovoRoute: typeof CobrancasLinksNovoRoute
+  CobrancasMensalidadesNovaRoute: typeof CobrancasMensalidadesNovaRoute
+  CadastrosClientesIndexRoute: typeof CadastrosClientesIndexRoute
+  CadastrosColegiosIndexRoute: typeof CadastrosColegiosIndexRoute
+  CadastrosServicosIndexRoute: typeof CadastrosServicosIndexRoute
+  CobrancasAvulsasIndexRoute: typeof CobrancasAvulsasIndexRoute
+  CobrancasCarnesIndexRoute: typeof CobrancasCarnesIndexRoute
+  CobrancasLinksIndexRoute: typeof CobrancasLinksIndexRoute
+  CobrancasMensalidadesIndexRoute: typeof CobrancasMensalidadesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +431,243 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/administracao': {
+      id: '/administracao'
+      path: '/administracao'
+      fullPath: '/administracao'
+      preLoaderRoute: typeof AdministracaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/calendario': {
+      id: '/calendario'
+      path: '/calendario'
+      fullPath: '/calendario'
+      preLoaderRoute: typeof CalendarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conta': {
+      id: '/conta'
+      path: '/conta'
+      fullPath: '/conta'
+      preLoaderRoute: typeof ContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diario': {
+      id: '/diario'
+      path: '/diario'
+      fullPath: '/diario'
+      preLoaderRoute: typeof DiarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/informacoes': {
+      id: '/informacoes'
+      path: '/informacoes'
+      fullPath: '/informacoes'
+      preLoaderRoute: typeof InformacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nota-fiscal': {
+      id: '/nota-fiscal'
+      path: '/nota-fiscal'
+      fullPath: '/nota-fiscal'
+      preLoaderRoute: typeof NotaFiscalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/relatorios': {
+      id: '/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof RelatoriosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/turmas': {
+      id: '/turmas'
+      path: '/turmas'
+      fullPath: '/turmas'
+      preLoaderRoute: typeof TurmasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/empresa': {
+      id: '/cadastros/empresa'
+      path: '/cadastros/empresa'
+      fullPath: '/cadastros/empresa'
+      preLoaderRoute: typeof CadastrosEmpresaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/planos': {
+      id: '/cadastros/planos'
+      path: '/cadastros/planos'
+      fullPath: '/cadastros/planos'
+      preLoaderRoute: typeof CadastrosPlanosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/despesas': {
+      id: '/cobrancas/despesas'
+      path: '/cobrancas/despesas'
+      fullPath: '/cobrancas/despesas'
+      preLoaderRoute: typeof CobrancasDespesasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/parcelamentos': {
+      id: '/cobrancas/parcelamentos'
+      path: '/cobrancas/parcelamentos'
+      fullPath: '/cobrancas/parcelamentos'
+      preLoaderRoute: typeof CobrancasParcelamentosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/clientes/': {
+      id: '/cadastros/clientes/'
+      path: '/cadastros/clientes'
+      fullPath: '/cadastros/clientes/'
+      preLoaderRoute: typeof CadastrosClientesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/clientes/$id': {
+      id: '/cadastros/clientes/$id'
+      path: '/cadastros/clientes/$id'
+      fullPath: '/cadastros/clientes/$id'
+      preLoaderRoute: typeof CadastrosClientesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/clientes/novo': {
+      id: '/cadastros/clientes/novo'
+      path: '/cadastros/clientes/novo'
+      fullPath: '/cadastros/clientes/novo'
+      preLoaderRoute: typeof CadastrosClientesNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/colegios/': {
+      id: '/cadastros/colegios/'
+      path: '/cadastros/colegios'
+      fullPath: '/cadastros/colegios/'
+      preLoaderRoute: typeof CadastrosColegiosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/colegios/$id': {
+      id: '/cadastros/colegios/$id'
+      path: '/cadastros/colegios/$id'
+      fullPath: '/cadastros/colegios/$id'
+      preLoaderRoute: typeof CadastrosColegiosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/colegios/novo': {
+      id: '/cadastros/colegios/novo'
+      path: '/cadastros/colegios/novo'
+      fullPath: '/cadastros/colegios/novo'
+      preLoaderRoute: typeof CadastrosColegiosNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/servicos/': {
+      id: '/cadastros/servicos/'
+      path: '/cadastros/servicos'
+      fullPath: '/cadastros/servicos/'
+      preLoaderRoute: typeof CadastrosServicosIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/servicos/$id': {
+      id: '/cadastros/servicos/$id'
+      path: '/cadastros/servicos/$id'
+      fullPath: '/cadastros/servicos/$id'
+      preLoaderRoute: typeof CadastrosServicosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastros/servicos/novo': {
+      id: '/cadastros/servicos/novo'
+      path: '/cadastros/servicos/novo'
+      fullPath: '/cadastros/servicos/novo'
+      preLoaderRoute: typeof CadastrosServicosNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/avulsas/': {
+      id: '/cobrancas/avulsas/'
+      path: '/cobrancas/avulsas'
+      fullPath: '/cobrancas/avulsas/'
+      preLoaderRoute: typeof CobrancasAvulsasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/avulsas/nova': {
+      id: '/cobrancas/avulsas/nova'
+      path: '/cobrancas/avulsas/nova'
+      fullPath: '/cobrancas/avulsas/nova'
+      preLoaderRoute: typeof CobrancasAvulsasNovaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/carnes/': {
+      id: '/cobrancas/carnes/'
+      path: '/cobrancas/carnes'
+      fullPath: '/cobrancas/carnes/'
+      preLoaderRoute: typeof CobrancasCarnesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/carnes/novo': {
+      id: '/cobrancas/carnes/novo'
+      path: '/cobrancas/carnes/novo'
+      fullPath: '/cobrancas/carnes/novo'
+      preLoaderRoute: typeof CobrancasCarnesNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/links/': {
+      id: '/cobrancas/links/'
+      path: '/cobrancas/links'
+      fullPath: '/cobrancas/links/'
+      preLoaderRoute: typeof CobrancasLinksIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/links/novo': {
+      id: '/cobrancas/links/novo'
+      path: '/cobrancas/links/novo'
+      fullPath: '/cobrancas/links/novo'
+      preLoaderRoute: typeof CobrancasLinksNovoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/mensalidades/': {
+      id: '/cobrancas/mensalidades/'
+      path: '/cobrancas/mensalidades'
+      fullPath: '/cobrancas/mensalidades/'
+      preLoaderRoute: typeof CobrancasMensalidadesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cobrancas/mensalidades/nova': {
+      id: '/cobrancas/mensalidades/nova'
+      path: '/cobrancas/mensalidades/nova'
+      fullPath: '/cobrancas/mensalidades/nova'
+      preLoaderRoute: typeof CobrancasMensalidadesNovaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdministracaoRoute: AdministracaoRoute,
+  CalendarioRoute: CalendarioRoute,
+  ContaRoute: ContaRoute,
+  DiarioRoute: DiarioRoute,
+  InformacoesRoute: InformacoesRoute,
+  NotaFiscalRoute: NotaFiscalRoute,
+  RelatoriosRoute: RelatoriosRoute,
+  TurmasRoute: TurmasRoute,
+  CadastrosEmpresaRoute: CadastrosEmpresaRoute,
+  CadastrosPlanosRoute: CadastrosPlanosRoute,
+  CobrancasDespesasRoute: CobrancasDespesasRoute,
+  CobrancasParcelamentosRoute: CobrancasParcelamentosRoute,
+  CadastrosClientesIdRoute: CadastrosClientesIdRoute,
+  CadastrosClientesNovoRoute: CadastrosClientesNovoRoute,
+  CadastrosColegiosIdRoute: CadastrosColegiosIdRoute,
+  CadastrosColegiosNovoRoute: CadastrosColegiosNovoRoute,
+  CadastrosServicosIdRoute: CadastrosServicosIdRoute,
+  CadastrosServicosNovoRoute: CadastrosServicosNovoRoute,
+  CobrancasAvulsasNovaRoute: CobrancasAvulsasNovaRoute,
+  CobrancasCarnesNovoRoute: CobrancasCarnesNovoRoute,
+  CobrancasLinksNovoRoute: CobrancasLinksNovoRoute,
+  CobrancasMensalidadesNovaRoute: CobrancasMensalidadesNovaRoute,
+  CadastrosClientesIndexRoute: CadastrosClientesIndexRoute,
+  CadastrosColegiosIndexRoute: CadastrosColegiosIndexRoute,
+  CadastrosServicosIndexRoute: CadastrosServicosIndexRoute,
+  CobrancasAvulsasIndexRoute: CobrancasAvulsasIndexRoute,
+  CobrancasCarnesIndexRoute: CobrancasCarnesIndexRoute,
+  CobrancasLinksIndexRoute: CobrancasLinksIndexRoute,
+  CobrancasMensalidadesIndexRoute: CobrancasMensalidadesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
