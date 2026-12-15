@@ -5,7 +5,7 @@ import { FiguraEstudante } from "@/components/figuras-estudantes";
 import { diaAtivo, diasDoMes } from "@/lib/diario";
 
 type AlunoPainel = { id: string; turma: string | null };
-type DiarioPainel = { turma: string; mes: string; faltas: Record<string, number[]> | null; sextas_ativas: number[] | null };
+type DiarioPainel = { turma: string; mes: string; faltas: unknown; sextas_ativas: number[] | null };
 type Periodo = "semana" | "quinze" | "mes" | "trimestre" | "personalizado";
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -55,7 +55,7 @@ export function ResumoTurmas({ r, alunos, diarios }: { r: ReturnType<typeof resu
         if (!diario) continue;
         const infoDia = diasDoMes(mes).find((d) => d.dia === dia);
         if (!infoDia || !diaAtivo(infoDia, diario.sextas_ativas ?? [])) continue;
-        const faltas = diario.faltas ?? {};
+        const faltas = (diario.faltas ?? {}) as Record<string, number[]>;
         for (const estudante of estudantes) {
           if ((faltas[estudante.id] ?? []).includes(dia)) ausentes++;
           else presentes++;
