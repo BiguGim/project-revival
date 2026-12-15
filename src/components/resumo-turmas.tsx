@@ -22,7 +22,8 @@ function intervalo(periodo: Periodo, inicio: string, fim: string) {
   if (periodo === "trimestre") de = new Date(ate.getFullYear(), ate.getMonth() - 2, 1);
   if (periodo === "personalizado") {
     const a = inicio ? new Date(`${inicio}T12:00:00`) : de;
-    const b = fim ? new Date(`${fim}T12:00:00`) : ate;
+    const bInformada = fim ? new Date(`${fim}T12:00:00`) : ate;
+    const b = bInformada > ate ? ate : bInformada;
     return { de: a <= b ? a : b, ate: a <= b ? b : a };
   }
   return { de, ate };
