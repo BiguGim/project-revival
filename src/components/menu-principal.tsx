@@ -24,7 +24,7 @@ const ITENS: Item[] = [
   { to: "/diario", label: "Diário", icon: ClipboardCheck },
   { to: "/informacoes", label: "Informações / Desempenho", icon: NotebookPen },
   {
-    label: "Cobranças", icon: CircleDollarSign, base: "/cobrancas",
+    label: "Financeiro", icon: CircleDollarSign, base: "/cobrancas",
     sub: [
       { label: "Avulsas", to: "/cobrancas/avulsas" },
       { label: "Carnês", to: "/cobrancas/carnes" },
