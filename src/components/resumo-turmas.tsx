@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Users, CalendarRange, CalendarDays, ChevronDown } from "lucide-react";
+import { Users, CalendarRange, CalendarDays } from "lucide-react";
 import type { resumoTurmas } from "@/lib/turmas";
 import { FiguraEstudante } from "@/components/figuras-estudantes";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,7 +33,7 @@ function agrupar(pontos: { data: string; presentes: number; ausentes: number }[]
   for (const p of pontos) {
     const d = new Date(p.data+"T12:00:00");
     const key = modo === "dia" ? p.data : modo === "semana" ? `${d.getFullYear()}-${d.getMonth()}-S${Math.ceil(d.getDate()/7)}` : `${d.getFullYear()}-${d.getMonth()}`;
-    const label = modo === "dia" ? d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","") : modo === "semana" ? `Sem. ${Math.ceil(d.getDate()/7)}` : d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
+    const label = modo === "dia" ? fmtDia(d) : modo === "semana" ? `Sem. ${Math.ceil(d.getDate()/7)}` : d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
     const atual = map.get(key) ?? { label, presentes: 0, ausentes: 0 };
     atual.presentes += p.presentes; atual.ausentes += p.ausentes; map.set(key, atual);
   }
