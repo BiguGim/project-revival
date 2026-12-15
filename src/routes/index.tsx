@@ -92,7 +92,7 @@ function Painel({ userId }: { userId: string }) {
     },
   });
   const { data: horarios = [] } = useQuery(q.turmas(userId));
-  const { data: diariosPainel = [] } = useQuery({ queryKey: ["painel-diarios", userId], queryFn: async () => { const { data, error } = await supabase.from("diarios").select("turma, mes, faltas, sextas_ativas").order("mes"); if (error) throw error; return data; } });
+  const { data: diariosPainel = [] } = useQuery({ queryKey: ["painel-diarios", userId], queryFn: async () => { const { data, error } = await supabase.from("diarios").select("turma, mes, faltas, sextas_ativas").order("mes"); if (error) throw error; return data.map((d) => ({ ...d, faltas: d.faltas as Record<string, number[]> })); } });
   const { data: carteiras = [] } = useQuery(q.carteiras(userId));
   const { data: empresa = { nome: "", chavePix: "" } } = useQuery(q.empresaCobranca(userId));
   const cobrar = (p: Pagamento) => linkCobranca({ cliente: clienteDoPagamento(p, alunosTurmas), pagador: p.cliente, aluno: p.aluno, referencia: p.data.slice(0, 7), vencimento: p.data, valor: p.valor, empresa });
