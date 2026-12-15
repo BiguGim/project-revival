@@ -33,7 +33,7 @@ use the editor.
 - Migrated from an earlier Lovable project; keep imported routes, domain logic (src/lib/*.ts) and visual tokens unless the user asks for a change. Why: source-preserving migration.
 - Every app table carries user_id with one owner-scoped policy; new tables follow the same pattern. Why: each account is a separate school.
 - Imported ownership is linked only through public.migration_identities and claim_migrated_identity() after a confirmed email match; never trust client-supplied user IDs. Why: prevents account takeover of imported data.
-- New owner-scoped tables must be added to the table list inside claim_migrated_identity(). Why: otherwise imported rows stay with the old ID.
+- New owner-scoped tables get their own static UPDATE line inside claim_migrated_identity(); never build its SQL dynamically. Why: otherwise imported rows stay with the old ID, and dynamic SQL in a definer function is a security finding.
 - Storage buckets comprovantes, logos and fotos-alunos stay private, with paths starting with the owner's user ID. Why: policies key on the first folder.
 - One AppSessionProvider in __root.tsx owns auth state; sign-out cancels and clears the query cache first. Why: avoids cross-account data leaks.
 - AI calls go through @lovable.dev/ai-gateway inside authenticated server functions; regenerate src/generated/ai-gateway with `bunx ai-gateway generate --model <id>` when a model changes. Why: typed contracts per model.

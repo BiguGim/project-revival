@@ -8,6 +8,13 @@
       "when": 1797374054059,
       "tag": "0000_restore_instituto_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797374340069,
+      "tag": "0001_claim_identity_static_updates",
+      "breakpoints": true
     }
   ]
 }
