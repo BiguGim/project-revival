@@ -92,6 +92,7 @@ function Painel({ userId }: { userId: string }) {
     },
   });
   const { data: horarios = [] } = useQuery(q.turmas(userId));
+  const { data: diariosPainel = [] } = useQuery({ queryKey: ["painel-diarios", userId], queryFn: async () => { const { data, error } = await supabase.from("diarios").select("turma, mes, faltas, sextas_ativas").order("mes"); if (error) throw error; return data; } });
   const { data: carteiras = [] } = useQuery(q.carteiras(userId));
   const { data: empresa = { nome: "", chavePix: "" } } = useQuery(q.empresaCobranca(userId));
   const cobrar = (p: Pagamento) => linkCobranca({ cliente: clienteDoPagamento(p, alunosTurmas), pagador: p.cliente, aluno: p.aluno, referencia: p.data.slice(0, 7), vencimento: p.data, valor: p.valor, empresa });
@@ -176,7 +177,7 @@ function Painel({ userId }: { userId: string }) {
 
         <section className="mt-6" aria-label="Resumo dos estudantes">
           <h2 className="mb-3 text-lg font-bold text-foreground">Alunos e turmas</h2>
-          <ResumoTurmas r={resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo))} />
+          <ResumoTurmas r={resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo))} alunos={alunosTurmas.map((a) => ({ id: a.id, turma: a.turma }))} diarios={diariosPainel} />
         </section>
 
         <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
