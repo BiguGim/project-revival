@@ -174,8 +174,7 @@ function Painel({ userId }: { userId: string }) {
 
         <FaixaAniversario lista={niver} />
 
-        <section className="mt-6" aria-label="Resumo dos estudantes">
-          <h2 className="mb-3 text-lg font-bold text-foreground">Alunos e turmas</h2>
+        <section className="mt-6" aria-label="Resumo de alunos e frequência">
           <ResumoTurmas r={resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo))} userId={userId} />
         </section>
 
