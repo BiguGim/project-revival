@@ -23,7 +23,7 @@ import { mesesComPagamentos, pagamentoTemRecebedor, pagamentosDoMes, resumoCarte
 import { DetalhesPix, ResumoPix } from "@/components/pix-campos";
 import { BotaoWhatsApp } from "@/components/botao-whatsapp";
 import { clienteDoPagamento, linkCobranca } from "@/lib/whatsapp";
-import { chavePagamento, cobrancasVencidas, mensalidadesAVencer } from "@/lib/envios";
+import { chavePagamento, cobrancasVencidas } from "@/lib/envios";
 import { nomeMes } from "@/lib/mensalidade";
 import { alunosDoPagador, pagadorNovo } from "@/lib/pagadores";
 import { carteiraPorTitular, nomeCarteiraDoTitular, pagamentoDuplicado, DADOS_PIX_VAZIOS, normalizarDadosPix, temDadosPix, type DadosPix } from "@/lib/pix";
@@ -116,7 +116,6 @@ function Painel({ userId }: { userId: string }) {
   const mesesCarteira = useMemo(() => mesesComPagamentos(lista), [lista]);
   const resumo = useMemo(() => resumoCarteiras(pagamentosDoMes(lista, mesCarteira), carteiras), [lista, carteiras, mesCarteira]);
   const atrasados = cobrancasVencidas(lista, alunosTurmas, hoje());
-  const aVencer = mensalidadesAVencer(alunosTurmas, hoje());
   const cobrarVencida = (v: (typeof atrasados)[number]) => linkCobranca({ cliente: v.cliente, pagador: v.pagador, aluno: v.aluno, referencia: v.referencia, vencimento: v.vencimento, valor: v.valor, empresa });
   const visiveis = lista.filter((p) => filtro === "todos" || p.tipo === filtro);
 
@@ -185,31 +184,6 @@ function Painel({ userId }: { userId: string }) {
           {demonstracao && <p className="mb-3 rounded-lg bg-secondary/30 px-3 py-2 text-xs text-secondary-foreground">Demonstração: 10 meninos e 10 meninas fictícios. Os valores financeiros continuam sendo os dos cadastros reais.</p>}
           <ResumoTurmas r={resumoDemonstracao(resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo)), demonstracao)} />
           {demonstracao && <details className="mt-3 rounded-xl border bg-card p-4 text-sm"><summary className="cursor-pointer font-semibold">Ver os 20 estudantes de teste</summary><ul className="mt-3 grid grid-cols-2 gap-2">{ESTUDANTES_DEMO.map((a) => <li key={a.id} className="rounded-lg bg-muted px-3 py-2 text-xs">{a.nome}<span className="block text-muted-foreground">{a.genero === "masculino" ? "Masculino" : "Feminino"}</span></li>)}</ul></details>}
-        </section>
-
-        <section className="mt-8" aria-labelledby="titulo-a-vencer">
-          <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-            <h2 id="titulo-a-vencer" className="text-lg font-bold text-foreground">Mensalidades a vencer</h2>
-            <p className="text-xs text-muted-foreground">Próximo mês marcado no cadastro de cada aluno. Ao vencer, vai para o sino.</p>
-          </div>
-          {aVencer.length === 0
-            ? <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhuma mensalidade a vencer. Marque os meses no cadastro do aluno.</p>
-            : <ul className="grid gap-2 sm:grid-cols-2">
-                {aVencer.map((v) => {
-                  const dias = Math.round((Date.parse(v.vencimento) - Date.parse(hoje())) / 86400000);
-                  return (
-                    <li key={v.chave}>
-                      <Link to="/cadastros/clientes/$id" params={{ id: v.cliente.id }} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-4 transition hover:shadow-md">
-                        <span className="min-w-0">
-                          <span className="block truncate font-semibold text-foreground">{v.nome}</span>
-                          <span className="block truncate text-sm text-muted-foreground">{nomeMes(v.referencia)} · vence {dias === 0 ? "hoje" : dias === 1 ? "amanhã" : `em ${dataBR(v.vencimento)}`}{v.restantes > 1 ? ` · +${v.restantes - 1} ${v.restantes - 1 === 1 ? "mês" : "meses"}` : ""}</span>
-                        </span>
-                        <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${dias <= 3 ? "bg-warning text-warning-foreground" : "bg-muted text-foreground"}`}>{brl(v.valor)}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>}
         </section>
 
         <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
