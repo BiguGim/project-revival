@@ -2,19 +2,103 @@
   "source": "code-archive",
   "archive": "lovable_casa_elite_v17.zip",
   "capabilities": [
-    {"capability": "code", "source": "TanStack Start app (Instituto Passo a Passo): 30 routes, components, domain logic, tests", "outcome": "preserve", "status": "pending", "next_action": "Copy routes, components, styles and tests; verify build and tests"},
-    {"capability": "schema", "source": "21 application tables, triggers and migration identity table (3 SQL migrations in the archive)", "outcome": "migrate", "status": "pending", "next_action": "Apply in Lovable Cloud"},
-    {"capability": "records", "source": "No record export in the archive", "outcome": "migrate", "status": "pending", "next_action": "Request CSV/JSON exports of the application tables"},
-    {"capability": "auth identities", "source": "Email/password, Google and Lovable sign-in on the source backend; no user export", "outcome": "migrate", "status": "pending", "next_action": "Configure sign-in here; request user export (emails and original user IDs)"},
-    {"capability": "authorization", "source": "Per-owner row policies on every table and per-owner folder policies on storage", "outcome": "preserve", "status": "pending", "next_action": "Recreate with schema and verify another account cannot read rows"},
-    {"capability": "uploaded file bytes", "source": "Private buckets comprovantes, logos, fotos-alunos; 3 period images referenced by asset pointers of the source project; no bytes in the archive", "outcome": "preserve", "status": "pending", "next_action": "Create buckets; request original files"},
-    {"capability": "external providers", "source": "AI receipt extraction through Lovable AI Gateway (openai/gpt-6-astra); WhatsApp wa.me links (no credentials)", "outcome": "preserve", "status": "pending", "next_action": "Enable gateway, generate types, verify"},
-    {"capability": "public endpoints", "source": "None found (no src/routes/api)", "outcome": "none", "status": "verified", "next_action": "None"},
-    {"capability": "callbacks", "source": "Sign-in callbacks of the source backend", "outcome": "replace", "status": "pending", "next_action": "Use this project's sign-in configuration"},
-    {"capability": "webhooks", "source": "None found", "outcome": "none", "status": "verified", "next_action": "None"},
-    {"capability": "schedules", "source": "None found (generated cron helper unused)", "outcome": "none", "status": "verified", "next_action": "None"},
-    {"capability": "secrets", "source": "Archive .env held only the source backend's public URL and key; excluded", "outcome": "replace", "status": "pending", "next_action": "Use this project's own backend settings; no user secrets required"},
-    {"capability": "cutover", "source": "Target not published", "outcome": "migrate", "status": "pending", "next_action": "Publish after records and users are imported"},
-    {"capability": "verification", "source": "37 source tests plus browser flows", "outcome": "verify", "status": "pending", "next_action": "Run tests, sign-in, one create/read/update/delete flow"}
+    {
+      "capability": "code",
+      "source": "TanStack Start app (Instituto Passo a Passo): 30 routes, components, domain logic, tests",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None. Build OK, 126 tests pass, main pages open signed in"
+    },
+    {
+      "capability": "schema",
+      "source": "21 application tables, triggers and migration identity table (3 SQL migrations in the archive)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None. Applied as one migration in Lovable Cloud"
+    },
+    {
+      "capability": "records",
+      "source": "No record export in the archive",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Waiting for CSV/JSON exports of the application tables"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Email/password, Google and Lovable sign-in on the source backend; no user export",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Email/password, Google and Lovable sign-in configured; new-account sign-in verified with a test user. Waiting for user export (emails and original user IDs) to load migration_identities and verify first-login linking"
+    },
+    {
+      "capability": "authorization",
+      "source": "Per-owner row policies on every table and per-owner folder policies on storage",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None. Write for another owner refused; storage scoped per owner folder"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "Private buckets comprovantes, logos, fotos-alunos; 3 period images referenced by asset pointers of the source project; no bytes in the archive",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Buckets created and upload/read/delete verified. Waiting for original receipts, logos, student photos and the 3 period images (periodo-manha/tarde/noite.png)"
+    },
+    {
+      "capability": "external providers",
+      "source": "AI receipt extraction through Lovable AI Gateway (openai/gpt-6-astra); WhatsApp wa.me links (no credentials)",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "None. AI text extraction verified through the gateway; image receipts not exercised"
+    },
+    {
+      "capability": "public endpoints",
+      "source": "None found (no src/routes/api)",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "callbacks",
+      "source": "Sign-in callbacks of the source backend",
+      "outcome": "replace",
+      "status": "pending",
+      "next_action": "Google and Lovable sign-in buttons not exercised in a real browser session"
+    },
+    {
+      "capability": "webhooks",
+      "source": "None found",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schedules",
+      "source": "None found (generated cron helper unused)",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "secrets",
+      "source": "Archive .env held only the source backend's public URL and key; excluded",
+      "outcome": "replace",
+      "status": "verified",
+      "next_action": "None. No user-owned secrets required"
+    },
+    {
+      "capability": "cutover",
+      "source": "Target not published",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Publish after records and users are imported"
+    },
+    {
+      "capability": "verification",
+      "source": "37 source tests plus browser flows",
+      "outcome": "verify",
+      "status": "pending",
+      "next_action": "Imported-user first login and real Google/Lovable sign-in still unverified"
+    }
   ]
 }
