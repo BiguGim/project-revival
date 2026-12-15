@@ -69,6 +69,7 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   const [turma, setTurma] = useState("Todas");
   const [status, setStatus] = useState("Todos");
   const [busca, setBusca] = useState("");
+  const [visaoGrafico, setVisaoGrafico] = useState<"dias" | "meses">("meses");
   const [pagina, setPagina] = useState(1);
   const porPagina = 10;
   const turmas = Array.from(new Set([...TURMAS.map((t) => t.turma), ...horarios.map((t) => t.rotulo)]));
@@ -88,12 +89,23 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   });
   const recebidos = filtrados.filter((a) => a.status === "Pago").reduce((s, a) => s + a.valor, 0);
   const totalMensalidades = filtrados.reduce((s, a) => s + a.valor, 0);
-  const grafico = useMemo(() => Array.from({ length: 12 }, (_, i) => {
-    const d = new Date(DATA_BASE.getFullYear(), DATA_BASE.getMonth() - 11 + i, 1);
-    const mes = ISO(d).slice(0, 7);
-    const valor = DEMO_ALUNOS.filter((a) => a.status === "Pago" && a.pagamento !== "—" && a.pagamento.startsWith(mes)).reduce((s, a) => s + a.valor, 0);
-    return { mes: rotuloMes(mes), valor };
-  }), []);
+  const grafico = useMemo(() => {
+    if (visaoGrafico === "dias") {
+      return Array.from({ length: 30 }, (_, i) => {
+        const d = new Date(DATA_BASE);
+        d.setDate(d.getDate() - 29 + i);
+        const dia = ISO(d);
+        const valor = DEMO_ALUNOS.filter((a) => a.status === "Pago" && a.pagamento === dia).reduce((s, a) => s + a.valor, 0);
+        return { periodo: d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }), valor };
+      });
+    }
+    return Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(DATA_BASE.getFullYear(), DATA_BASE.getMonth() - 11 + i, 1);
+      const mes = ISO(d).slice(0, 7);
+      const valor = DEMO_ALUNOS.filter((a) => a.status === "Pago" && a.pagamento !== "—" && a.pagamento.startsWith(mes)).reduce((s, a) => s + a.valor, 0);
+      return { periodo: rotuloMes(mes), valor };
+    });
+  }, [visaoGrafico]);
   const totalPaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
   const linhas = filtrados.slice((pagina - 1) * porPagina, pagina * porPagina);
   const exportar = () => {
@@ -122,9 +134,9 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(15rem,0.8fr)]">
         <div className="rounded-3xl border bg-card p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold text-foreground">Recebimentos</h3><p className="text-xs text-muted-foreground">Valores de mensalidades recebidos por mês</p></div><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary-foreground">Últimos 12 meses</span></div>
+          <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-bold text-foreground">Recebimentos</h3><p className="text-xs text-muted-foreground">Valores de mensalidades recebidos por dia ou por mês</p></div><div className="flex rounded-xl border bg-muted/50 p-1"><button type="button" onClick={() => setVisaoGrafico("dias")} className={"rounded-lg px-3 py-1.5 text-xs font-semibold " + (visaoGrafico === "dias" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}>Por dia</button><button type="button" onClick={() => setVisaoGrafico("meses")} className={"rounded-lg px-3 py-1.5 text-xs font-semibold " + (visaoGrafico === "meses" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground")}>Por mês</button></div></div>
           <div className="mt-4 h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%"><AreaChart data={grafico} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="corRecebimentos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#facc15" stopOpacity={0.42} /><stop offset="100%" stopColor="#facc15" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" opacity={0.1} /><XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} tickFormatter={(v) => "R$" + v} width={58} /><Tooltip formatter={(v) => brl(Number(v))} labelFormatter={(l) => "Mês: " + l} /><Area type="monotone" dataKey="valor" name="Recebido" stroke="#eab308" strokeWidth={2.5} fill="url(#corRecebimentos)" /></AreaChart></ResponsiveContainer>
+            <ResponsiveContainer width="100%" height="100%"><AreaChart data={grafico} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}><defs><linearGradient id="corRecebimentos" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#facc15" stopOpacity={0.42} /><stop offset="100%" stopColor="#facc15" stopOpacity={0.02} /></linearGradient></defs><CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" opacity={0.1} /><XAxis dataKey="periodo" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} interval={visaoGrafico === "dias" ? 4 : 0} /><YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} tickFormatter={(v) => "R$" + v} width={58} /><Tooltip formatter={(v) => brl(Number(v))} labelFormatter={(l) => (visaoGrafico === "dias" ? "Dia: " : "Mês: ") + l} /><Area type="monotone" dataKey="valor" name="Recebido" stroke="#eab308" strokeWidth={2.5} fill="url(#corRecebimentos)" /></AreaChart></ResponsiveContainer>
           </div>
         </div>
         <div className="rounded-3xl border bg-card p-5">
