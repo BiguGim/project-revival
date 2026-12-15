@@ -1,4 +1,6 @@
-export type EventoAgenda = { id: string; data: string; titulo: string; detalhe: string; tipo: "aniversario" | "vencimento" | "aula"; hora?: string };
+export type EventoAgenda =
+  | { id: string; data: string; titulo: string; detalhe: string; tipo: "aniversario" | "vencimento" | "aula"; hora?: string }
+  | { id: string; data: string; titulo: string; detalhe: string; tipo: "personalizado"; hora?: string; cor: "lilas" | "azul" | "amarelo" | "rosa" | "verde" | "laranja" };
 
 /** Todos os vencimentos configurados, sem limitar ao próximo mês por estudante. */
 export function agendaMensalidades(alunos: { id: string; nome: string; mensalidade: unknown }[]): EventoAgenda[] {
