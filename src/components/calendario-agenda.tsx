@@ -1,13 +1,21 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, CalendarDays, Cake, Clock, Search, Plus, X, Calendar as CalendarIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, CalendarDays, Cake, Clock, Search, Plus, X, MoreHorizontal, Pencil, Trash2, Check, Calendar as CalendarIcon } from "lucide-react";
 import { agendaAniversarios, dataAgenda, eventosDoDia, type EventoAgenda } from "@/lib/agenda";
 
 type Aluno = { id: string; nome: string; data_nascimento: string | null };
 type CorEvento = "lilas" | "azul" | "amarelo" | "rosa" | "verde" | "laranja";
 type EventoSalvo = { id: string; data: string; hora: string; titulo: string; detalhe: string; tipo: "personalizado"; cor: CorEvento };
 type Visualizacao = "mes" | "semana" | "dia";
+type CategoriaAgenda = { id: string; nome: string; cor: CorEvento };
+const CATEGORIAS_INICIAIS: CategoriaAgenda[] = [
+  { id: "eventos", nome: "Eventos e comemorações", cor: "lilas" },
+  { id: "atividades", nome: "Atividades escolares", cor: "azul" },
+  { id: "mensalidades", nome: "Mensalidades", cor: "amarelo" },
+  { id: "aniversarios", nome: "Aniversários", cor: "rosa" },
+];
 const STORAGE_KEY = "instituto-passo-a-passo-eventos-calendario-v1";
+const CATEGORY_KEY = "instituto-passo-a-passo-categorias-calendario-v1";
 const CORES: Record<CorEvento, { nome: string; classe: string; marcador: string }> = {
   lilas: { nome: "Lilás", classe: "border-l-violet-400 bg-violet-50 text-violet-950", marcador: "bg-violet-400" },
   azul: { nome: "Azul", classe: "border-l-sky-400 bg-sky-50 text-sky-950", marcador: "bg-sky-400" },
@@ -46,6 +54,13 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
   const [data, setData] = useState(() => iso(new Date()));
   const [hora, setHora] = useState("08:00");
   const [cor, setCor] = useState<CorEvento>("lilas");
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [menuEvento, setMenuEvento] = useState<string | null>(null);
+  const [categorias, setCategorias] = useState<CategoriaAgenda[]>(CATEGORIAS_INICIAIS);
+  const [categoriasAberto, setCategoriasAberto] = useState(false);
+  const [novaCategoria, setNovaCategoria] = useState("");
+  const [novaCategoriaCor, setNovaCategoriaCor] = useState<CorEvento>("lilas");
+  const [categoriaEditando, setCategoriaEditando] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -60,7 +75,7 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
   useEffect(() => {
     if (!carregado) return;
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(salvos)); } catch { /* não interrompe a agenda */ }
-  }, [salvos, carregado]);
+  }, [salvos, carregado]);\n  useEffect(() => { if (!carregado) return; try { window.localStorage.setItem(CATEGORY_KEY, JSON.stringify(categorias)); } catch { /* mantém a edição disponível na sessão */ } }, [categorias, carregado]);
 
   const modelos = useMemo(() => demonstracao ? demoEventos(mes.getFullYear(), mes.getMonth()) : [], [demonstracao, mes]);
   const aniversarios = useMemo(() => agendaAniversarios(alunos, mes.getFullYear()), [alunos, mes]);
@@ -86,25 +101,43 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
     setDia(proximo); setMes(new Date(proximo.getFullYear(), proximo.getMonth(), 1));
   };
   const hoje = () => { const agora = new Date(); setDia(agora); setMes(new Date(agora.getFullYear(), agora.getMonth(), 1)); };
+  const abrirEdicao = (evento: EventoSalvo) => {
+    setEditandoId(evento.id); setTitulo(evento.titulo); setAssunto(evento.detalhe);
+    setData(evento.data); setHora(evento.hora); setCor(evento.cor);
+    setFormAberto(true); setMenuEvento(null);
+  };
   const criarEvento = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!titulo.trim() || !data) return;
-    const novo: EventoSalvo = { id: `evento-${Date.now()}`, data, hora, titulo: titulo.trim(), detalhe: assunto.trim() || "Evento", tipo: "personalizado", cor };
-    setSalvos((atuais) => [...atuais, novo]);
+    if (editandoId) {
+      setSalvos((atuais) => atuais.map((item) => item.id === editandoId
+        ? { ...item, data, hora, titulo: titulo.trim(), detalhe: assunto.trim() || "Evento", cor } : item));
+    } else {
+      const novo: EventoSalvo = { id: `evento-${Date.now()}`, data, hora, titulo: titulo.trim(), detalhe: assunto.trim() || "Evento", tipo: "personalizado", cor };
+      setSalvos((atuais) => [...atuais, novo]);
+    }
     const escolhida = new Date(`${data}T12:00:00`);
     setDia(escolhida); setMes(new Date(escolhida.getFullYear(), escolhida.getMonth(), 1));
-    setTitulo(""); setAssunto("Evento escolar"); setFormAberto(false);
+    setTitulo(""); setAssunto("Evento escolar"); setHora("08:00"); setCor("lilas");
+    setEditandoId(null); setFormAberto(false);
   };
-  const excluirEvento = (id: string) => setSalvos((atuais) => atuais.filter((e) => e.id !== id));
+  const excluirEvento = (id: string) => { setSalvos((atuais) => atuais.filter((e) => e.id !== id)); setMenuEvento(null); };
+  const adicionarCategoria = () => {
+    if (!novaCategoria.trim()) return;
+    setCategorias((atuais) => [...atuais, { id: `categoria-${Date.now()}`, nome: novaCategoria.trim(), cor: novaCategoriaCor }]);
+    setNovaCategoria(""); setNovaCategoriaCor("lilas");
+  };
+  const atualizarCategoria = (id: string, alteracoes: Partial<CategoriaAgenda>) => setCategorias((atuais) => atuais.map((item) => item.id === id ? { ...item, ...alteracoes } : item));
+  const excluirCategoria = (id: string) => setCategorias((atuais) => atuais.filter((item) => item.id !== id));
   const corDoEvento = (e: EventoAgenda | EventoSalvo) => "cor" in e ? CORES[e.cor] : e.tipo === "aniversario" ? CORES.rosa : e.tipo === "vencimento" ? CORES.amarelo : CORES.azul;
 
   return <div className="w-full min-w-0">
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div className="relative min-w-[220px] flex-1 sm:max-w-xs"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input aria-label="Pesquisar eventos" placeholder="Pesquisar eventos..." value={busca} onChange={(e) => setBusca(e.target.value)} className="w-full rounded-full border bg-card py-2.5 pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary/30" /></div>
-      <button type="button" onClick={() => setFormAberto(!formAberto)} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90"><Plus className="size-4" />Novo evento</button>
+      <button type="button" onClick={() => { setEditandoId(null); setTitulo(""); setAssunto("Evento escolar"); setData(selecionado); setHora("08:00"); setCor("lilas"); setFormAberto(!formAberto); }} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm hover:opacity-90"><Plus className="size-4" />Novo evento</button>
     </div>
     {formAberto && <form onSubmit={criarEvento} className="mb-5 rounded-2xl border bg-card p-4 sm:p-5">
-      <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">Programar evento</h2><button type="button" aria-label="Fechar formulário" onClick={() => setFormAberto(false)} className="rounded-lg p-1.5 hover:bg-muted"><X className="size-4" /></button></div>
+      <div className="mb-4 flex items-center justify-between"><h2 className="font-semibold">{editandoId ? "Alterar evento" : "Programar evento"}</h2><button type="button" aria-label="Fechar formulário" onClick={() => { setFormAberto(false); setEditandoId(null); }} className="rounded-lg p-1.5 hover:bg-muted"><X className="size-4" /></button></div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="grid gap-1 text-xs font-medium sm:col-span-2">Nome do evento<input required value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Reunião de pais" className="rounded-lg border bg-background px-3 py-2.5 text-sm font-normal" /></label>
         <label className="grid gap-1 text-xs font-medium">Assunto<input value={assunto} onChange={(e) => setAssunto(e.target.value)} placeholder="Ex.: Reunião" className="rounded-lg border bg-background px-3 py-2.5 text-sm font-normal" /></label>
@@ -112,7 +145,7 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
         <label className="grid gap-1 text-xs font-medium">Horário<input type="time" value={hora} onChange={(e) => setHora(e.target.value)} className="rounded-lg border bg-background px-3 py-2.5 text-sm font-normal" /></label>
         <fieldset className="sm:col-span-2 lg:col-span-3"><legend className="mb-2 text-xs font-medium">Cor do evento</legend><div className="flex flex-wrap gap-2">{(Object.keys(CORES) as CorEvento[]).map((c) => <button key={c} type="button" onClick={() => setCor(c)} aria-pressed={cor === c} className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs ${cor === c ? "border-foreground ring-2 ring-primary/20" : "border-border"}`}><span className={`size-3 rounded-full ${CORES[c].marcador}`} />{CORES[c].nome}</button>)}</div></fieldset>
       </div>
-      <div className="mt-4 flex justify-end"><button type="submit" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Salvar evento</button></div>
+      <div className="mt-4 flex justify-end"><button type="submit" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">{editandoId ? "Salvar alterações" : "Salvar evento"}</button></div>
     </form>}
     <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
       <section className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5" aria-label="Calendário">
@@ -130,12 +163,25 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
       </section>
       <aside className="rounded-2xl border bg-card p-4 sm:p-5" aria-label="Agenda do dia">
         {conta && <div className="mb-5 flex justify-end border-b pb-4">{conta}</div>}
+        <div className="mb-5 rounded-xl border bg-background/70 p-3">
+          <div className="flex items-center justify-between gap-2"><h2 className="text-xs font-bold">Assuntos e cores</h2><button type="button" aria-label="Gerenciar assuntos e cores" onClick={() => setCategoriasAberto(!categoriasAberto)} className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><MoreHorizontal className="size-4" /></button></div>
+          <div className="mt-2 grid gap-1.5">{categorias.map((cat) => <div key={cat.id} className="flex items-center gap-2 rounded-md bg-card px-2 py-1.5 text-[10px]"><i className={`size-2.5 shrink-0 rounded-full ${CORES[cat.cor].marcador}`} /><span className="min-w-0 flex-1 truncate">{cat.nome}</span><span className="text-muted-foreground">{CORES[cat.cor].nome}</span></div>)}</div>
+          {categoriasAberto && <div className="mt-3 border-t pt-3">
+            <p className="mb-2 text-[10px] font-semibold text-muted-foreground">Gerenciar assuntos</p>
+            <div className="grid gap-2">{categorias.map((cat) => <div key={cat.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-1.5">
+              {categoriaEditando === cat.id ? <input autoFocus value={cat.nome} onChange={(e) => atualizarCategoria(cat.id, { nome: e.target.value })} className="min-w-0 rounded-md border bg-background px-2 py-1.5 text-[11px]" /> : <span className="truncate text-[11px]">{cat.nome}</span>}
+              <select aria-label={`Cor de ${cat.nome}`} value={cat.cor} onChange={(e) => atualizarCategoria(cat.id, { cor: e.target.value as CorEvento })} className="max-w-24 rounded-md border bg-background px-1 py-1.5 text-[10px]">{Object.entries(CORES).map(([k,v]) => <option key={k} value={k}>{v.nome}</option>)}</select>
+              <div className="flex"><button type="button" aria-label={categoriaEditando === cat.id ? "Concluir edição" : "Alterar assunto"} onClick={() => setCategoriaEditando(categoriaEditando === cat.id ? null : cat.id)} className="rounded p-1 hover:bg-muted"><Pencil className="size-3" /></button><button type="button" aria-label={`Excluir assunto ${cat.nome}`} onClick={() => excluirCategoria(cat.id)} className="rounded p-1 text-destructive hover:bg-muted"><Trash2 className="size-3" /></button></div>
+            </div>)}</div>
+            <div className="mt-3 grid gap-2"><input value={novaCategoria} onChange={(e) => setNovaCategoria(e.target.value)} placeholder="Novo assunto" className="rounded-md border bg-background px-2.5 py-2 text-[11px]" /><div className="flex gap-2"><select aria-label="Cor do novo assunto" value={novaCategoriaCor} onChange={(e) => setNovaCategoriaCor(e.target.value as CorEvento)} className="min-w-0 flex-1 rounded-md border bg-background px-2 py-2 text-[11px]">{Object.entries(CORES).map(([k,v]) => <option key={k} value={k}>{v.nome}</option>)}</select><button type="button" onClick={adicionarCategoria} className="rounded-md bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground">Adicionar</button></div></div>
+          </div>}
+        </div>
         <div className="flex items-center justify-between"><h2 className="text-base font-bold">Agenda</h2><button type="button" onClick={hoje} className="text-xs text-muted-foreground hover:text-foreground">Hoje</button></div>
         <p className="mt-1 text-xs text-muted-foreground">{dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" })}</p>
         <div className="mt-4 grid gap-2">{agenda.map((e) => <div key={e.id} className={`group grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center rounded-lg border-l-[3px] p-3 ${corDoEvento(e).classe}`}>
-          <span className="border-r border-current/15 pr-2 text-[10px] font-semibold">{e.hora ?? (e.tipo === "aniversario" ? <Cake className="size-4" /> : <CalendarIcon className="size-4" />)}</span><div className="min-w-0 pl-3"><p className="truncate text-[10px] opacity-75">{e.detalhe}</p><p className="mt-0.5 text-xs font-semibold">{e.titulo}</p></div>{"cor" in e && <button type="button" aria-label={`Excluir ${e.titulo}`} onClick={() => excluirEvento(e.id)} className="rounded p-1 opacity-60 hover:bg-white/60 hover:opacity-100"><X className="size-3.5" /></button>}
+          <span className="border-r border-current/15 pr-2 text-[10px] font-semibold">{e.hora ?? (e.tipo === "aniversario" ? <Cake className="size-4" /> : <CalendarIcon className="size-4" />)}</span><div className="min-w-0 pl-3"><p className="truncate text-[10px] opacity-75">{e.detalhe}</p><p className="mt-0.5 text-xs font-semibold">{e.titulo}</p></div>
+          {"cor" in e && <div className="relative"><button type="button" aria-label={`Opções de ${e.titulo}`} onClick={() => setMenuEvento(menuEvento === e.id ? null : e.id)} className="rounded p-1 hover:bg-white/60"><MoreHorizontal className="size-4" /></button>{menuEvento === e.id && <div className="absolute right-0 top-8 z-20 min-w-36 rounded-lg border bg-card p-1 text-foreground shadow-lg"><button type="button" onClick={() => abrirEdicao(e)} className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs hover:bg-muted"><Pencil className="size-3.5" />Alterar</button><button type="button" onClick={() => excluirEvento(e.id)} className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-left text-xs text-destructive hover:bg-muted"><Trash2 className="size-3.5" />Excluir</button></div>}</div>}
         </div>)}{!agenda.length && <div className="rounded-xl bg-muted/60 px-4 py-8 text-center"><Clock className="mx-auto size-5 text-muted-foreground" /><p className="mt-2 text-xs text-muted-foreground">Nenhum evento neste dia.</p></div>}</div>
-        <div className="mt-5 border-t pt-4"><p className="mb-2 text-xs font-semibold">Tipos de evento</p><div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground"><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-pink-400" />Aniversários</span><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-amber-400" />Mensalidades</span><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-sky-400" />Atividades</span><span className="flex items-center gap-2"><i className="size-2.5 rounded-full bg-violet-400" />Eventos</span></div></div>
         <p className="mt-5 text-[10px] text-muted-foreground">Eventos de exemplo são demonstrativos. Seus eventos ficam salvos neste navegador.</p>
       </aside>
     </div>
