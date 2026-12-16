@@ -38,12 +38,14 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   const [statusFiltro, setStatusFiltro] = useState("Todos");
   const [mesFiltro, setMesFiltro] = useState("Todos");
   const [pagina, setPagina] = useState(1);
-  const [selecionada, setSelecionada] = useState<Linha | null>(null);\n  const [mostrarDesativados, setMostrarDesativados] = useState(false);
+  const [selecionada, setSelecionada] = useState<Linha | null>(null);
+  const [mostrarDesativados, setMostrarDesativados] = useState(false);
   const porPagina = 10;
 
   const linhasBase = useMemo<Linha[]>(() => {
     const linhas: Linha[] = [];
     for (const cliente of clientes as any[]) {
+      if (cliente.matricula_ativa === false || cliente.excluido_em) continue;
       const mensalidade = cliente.mensalidade && typeof cliente.mensalidade === "object" ? cliente.mensalidade : null;
       if (!mensalidade || !Array.isArray(mensalidade.meses)) continue;
       for (const item of mensalidade.meses) {
@@ -91,7 +93,8 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   const exportar = () => {
     const cabecalho = ["Aluno", "Responsável", "Turma", "Mês", "Valor", "Vencimento", "Status", "Data pagamento", "Forma", "ID transação"];
     const dados = filtrados.map((l) => [l.nome,l.responsavel,l.turma,nomeMes(l.mes),l.valor.toFixed(2).replace(".",","),l.vencimento,l.status,l.pagamento?.data || "",l.pagamento?.tipo || "",normalizarDadosPix(l.pagamento?.dados_pix).transacao]);
-    const csv = [cabecalho,...dados].map((linha) => linha.map((v) => '"' + String(v ?? "").replaceAll('"','""') + '"').join(";")).join("\n");
+    const csv = [cabecalho,...dados].map((linha) => linha.map((v) => '"' + String(v ?? "").replaceAll('"','""') + '"').join(";")).join("
+");
     const url = URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
     const a = document.createElement("a"); a.href=url; a.download="mensalidades.csv"; a.click(); URL.revokeObjectURL(url);
   };
