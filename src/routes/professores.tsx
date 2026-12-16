@@ -17,7 +17,7 @@ const DISCIPLINAS: { etapa: string; itens: string[] }[] = [
   { etapa: "Ensino Fundamental — Anos Iniciais", itens: ["Língua Portuguesa", "Matemática", "Ciências", "História", "Geografia", "Arte", "Educação Física", "Inglês", "Ensino Religioso", "Informática Educativa", "Música", "Leitura e Produção Textual"] },
   { etapa: "Ensino Fundamental — Anos Finais", itens: ["Língua Portuguesa", "Redação", "Literatura", "Matemática", "Álgebra", "Geometria", "Ciências", "Biologia", "Física", "Química", "História", "Geografia", "Geometria", "Arte", "Educação Física", "Inglês", "Espanhol", "Francês", "Ensino Religioso", "Filosofia", "Robótica", "Tecnologia e Inovação"] },
   { etapa: "Ensino Médio", itens: ["Língua Portuguesa", "Redação", "Literatura", "Matemática", "Matemática Financeira", "Biologia", "Física", "Química", "História", "Geografia", "Filosofia", "Sociologia", "Inglês", "Espanhol", "Arte", "Educação Física", "Projeto de Vida", "Itinerários Formativos", "Empreendedorismo", "Programação", "Educação Financeira", "Atualidades"] },
-  { etapa: "Cursos e atividades complementares", itens: ["Libras", "Música", "Teatro", "Dança", "Artes Visuais", "Xadrez", " reforço escolar"] },
+  { etapa: "Cursos e atividades complementares", itens: ["Libras", "Música", "Teatro", "Dança", "Artes Visuais", "Xadrez", "Reforço escolar"] },
 ];
 
 const DEMONSTRACAO: Omit<Professor, "id">[] = [
@@ -127,7 +127,7 @@ function ListaProfessores({ userId }: { userId: string }) {
               {DISCIPLINAS.map((grupo) => <fieldset key={grupo.etapa} className="rounded-xl border p-3">
                 <legend className="px-1 text-sm font-semibold text-foreground">{grupo.etapa}</legend>
                 <div className="grid gap-2 sm:grid-cols-2">
-                  {grupo.itens.map((item) => <label key={item} className="flex items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={disciplinas.includes(item)} onChange={(e) => setDisciplinas((atual) => e.target.checked ? [...atual, item] : atual.filter((x) => x !== item))} className="h-4 w-4 accent-primary" />{item}</label>)}
+                  {grupo.itens.map((item) => <label key={item} className="flex items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={disciplinas.includes(item)} onChange={(e) => setDisciplinas((atual) => e.target.checked ? (atual.includes(item) ? atual : [...atual, item]) : atual.filter((x) => x !== item))} className="h-4 w-4 accent-primary" />{item}</label>)}
                 </div>
               </fieldset>)}
               {disciplinas.filter((d) => !DISCIPLINAS.some((g) => g.itens.includes(d))).length > 0 && <div className="rounded-xl border p-3"><p className="mb-2 text-sm font-semibold text-foreground">Disciplinas adicionadas</p><div className="flex flex-wrap gap-2">{disciplinas.filter((d) => !DISCIPLINAS.some((g) => g.itens.includes(d))).map((d) => <button key={d} type="button" onClick={() => setDisciplinas((atual) => atual.filter((x) => x !== d))} className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary-foreground">{d} <X className="ml-1 inline h-3 w-3" /></button>)}</div></div>}
