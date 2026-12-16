@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, X, BookOpen, UserRound, Camera } from "lucide-react";
+import { Plus, Search, X, BookOpen, UserRound, Camera, Pencil, Trash2 } from "lucide-react";
 import { FotoAluno } from "@/components/foto-aluno";
 import { supabase } from "@/integrations/supabase/client";
 import { PaginaInterna } from "@/components/pagina-interna";
@@ -40,12 +40,14 @@ function ListaProfessores({ userId }: { userId: string }) {
   const qc = useQueryClient();
   const [busca, setBusca] = useState("");
   const [novoAberto, setNovoAberto] = useState(false);
+  const [professorEditando, setProfessorEditando] = useState<string | null>(null);
+  const [professorSelecionado, setProfessorSelecionado] = useState<Professor | null>(null);
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
   const [disciplinas, setDisciplinas] = useState<string[]>([]);
   const [novaDisciplina, setNovaDisciplina] = useState("");
-  const [turma, setTurma] = useState("");
+  const [turmasSelecionadas, setTurmasSelecionadas] = useState<string[]>([]);
   const [telefone, setTelefone] = useState("");
   const [nascimento, setNascimento] = useState("");
   const [novaFoto, setNovaFoto] = useState<File | null>(null);
@@ -78,25 +80,52 @@ function ListaProfessores({ userId }: { userId: string }) {
     e.preventDefault();
     if (!nome.trim()) return setErro("Informe o nome completo do professor.");
     if (disciplinas.length === 0) return setErro("Selecione pelo menos uma disciplina.");
-    if (horarios.length > 0 && !turma) return setErro("Selecione um horário/turma cadastrado.");
+    if (horarios.length > 0 && turmasSelecionadas.length === 0) return setErro("Selecione pelo menos um horário/turma cadastrado.");
     setSalvando(true);
     setErro("");
-    let fotoPath = "";
+    let fotoPath = professorSelecionado?.foto ?? "";
     if (novaFoto) {
       const path = `${userId}/${crypto.randomUUID()}-${novaFoto.name.replace(/[^\w.-]/g, "_")}`;
       const up = await supabase.storage.from("fotos-alunos").upload(path, novaFoto);
       if (up.error) { setSalvando(false); return setErro("Não foi possível enviar a foto. Tente outra imagem (até 5 MB)."); }
       fotoPath = path;
     }
-    const { error } = await supabase.from("professores").insert({
+    const registro = {
       nome: nome.trim(), email: email.trim(), codigo: codigo.trim(),
-      disciplina: disciplinas.join(", "), turmas: turma, telefone: telefone.trim(), foto: fotoPath, data_nascimento: nascimento || null, enderecos: enderecos.filter((en) => Object.values(en).some((v) => v.trim())),
-    });
+      disciplina: disciplinas.join(", "), turmas: turmasSelecionadas.join(", "), telefone: telefone.trim(), foto: fotoPath, data_nascimento: nascimento || null, enderecos: enderecos.filter((en) => Object.values(en).some((v) => v.trim())),
+    };
+    const { error } = professorEditando
+      ? await supabase.from("professores").update(registro).eq("id", professorEditando)
+      : await supabase.from("professores").insert(registro);
     setSalvando(false);
     if (error) return setErro("Não foi possível salvar o professor. Verifique a conexão e tente novamente.");
     await qc.invalidateQueries({ queryKey: ["professores", userId] });
-    setNome(""); setEmail(""); setCodigo(""); setDisciplinas([]); setNovaDisciplina(""); setTurma(""); setTelefone(""); setNascimento(""); setNovaFoto(null); setPreviaFoto(""); setEnderecos([ENDERECO_VAZIO]);
+    limparFormulario();
     setNovoAberto(false);
+  };
+
+  const limparFormulario = () => {
+    setProfessorEditando(null); setProfessorSelecionado(null); setNome(""); setEmail(""); setCodigo("");
+    setDisciplinas([]); setNovaDisciplina(""); setTurmasSelecionadas([]); setTelefone(""); setNascimento("");
+    setNovaFoto(null); setPreviaFoto(""); setEnderecos([ENDERECO_VAZIO]); setErro("");
+  };
+  const editar = (p: Professor) => {
+    if (String(p.id).startsWith("demo-")) return;
+    limparFormulario(); setProfessorEditando(String(p.id)); setProfessorSelecionado(p);
+    setNome(p.nome ?? ""); setEmail(p.email ?? ""); setCodigo(p.codigo ?? "");
+    setDisciplinas((p.disciplina ?? "").split(",").map((x) => x.trim()).filter(Boolean));
+    setTurmasSelecionadas((p.turmas ?? "").split(",").map((x) => x.trim()).filter(Boolean));
+    setTelefone(p.telefone ?? ""); setNascimento(p.data_nascimento ?? "");
+    setPreviaFoto(p.foto ? supabase.storage.from("fotos-alunos").getPublicUrl(p.foto).data.publicUrl : "");
+    setEnderecos(Array.isArray(p.enderecos) && p.enderecos.length ? p.enderecos as Endereco[] : [ENDERECO_VAZIO]);
+    setNovoAberto(true);
+  };
+  const excluir = async (p: Professor) => {
+    if (String(p.id).startsWith("demo-")) return;
+    if (!window.confirm(`Deseja realmente excluir o cadastro de ${p.nome}? Esta ação não poderá ser desfeita.`)) return;
+    const { error } = await supabase.from("professores").delete().eq("id", p.id);
+    if (error) { setErro("Não foi possível excluir o professor."); return; }
+    await qc.invalidateQueries({ queryKey: ["professores", userId] });
   };
 
   return <div className="space-y-4">
@@ -110,10 +139,10 @@ function ListaProfessores({ userId }: { userId: string }) {
     <div className="overflow-x-auto rounded-3xl border bg-card p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold text-foreground">Todos os professores</h3>{demonstracao && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Dados demonstrativos</span>}</div>
       <table className="w-full min-w-[68rem] text-sm">
-        <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina(s)</th><th className="px-3 py-3">Turma/horário</th><th className="px-3 py-3">Telefone</th><th className="rounded-r-lg px-3 py-3">Aniversário</th></tr></thead>
+        <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina(s)</th><th className="px-3 py-3">Turma/horário</th><th className="px-3 py-3">Telefone</th><th className="px-3 py-3">Aniversário</th><th className="rounded-r-lg px-3 py-3">Ações</th></tr></thead>
         <tbody>{filtrados.map((p) => <tr key={p.id} className="border-b last:border-0 text-muted-foreground hover:bg-muted/40">
           <td className="px-3 py-3"><div className="flex items-center gap-3">{p.foto ? <FotoAluno path={p.foto} className="h-9 w-9" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">{p.nome.split(" ").filter((x) => !["Prof.", "Prof.ª"].includes(x)).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</span>}<span><span className="block font-medium text-foreground">{p.nome}</span><span className="block text-xs">{p.email || "—"}</span></span></div></td>
-          <td className="px-3 py-3 font-medium text-foreground">{p.codigo || "—"}</td><td className="px-3 py-3">{p.disciplina}</td><td className="px-3 py-3">{p.turmas || "—"}</td><td className="px-3 py-3">{p.telefone || "—"}</td><td className="px-3 py-3">{p.data_nascimento ? new Date(`${p.data_nascimento}T12:00:00`).toLocaleDateString("pt-BR") : "—"}</td>
+          <td className="px-3 py-3 font-medium text-foreground">{p.codigo || "—"}</td><td className="px-3 py-3">{p.disciplina}</td><td className="px-3 py-3">{p.turmas || "—"}</td><td className="px-3 py-3">{p.telefone || "—"}</td><td className="px-3 py-3">{p.data_nascimento ? new Date(`${p.data_nascimento}T12:00:00`).toLocaleDateString("pt-BR") : "—"}</td><td className="px-3 py-3"><div className="flex gap-2"><button type="button" title="Alterar cadastro" onClick={() => editar(p)} disabled={String(p.id).startsWith("demo-")} className="rounded-lg p-2 text-primary hover:bg-primary/10 disabled:opacity-30"><Pencil className="h-4 w-4" /></button><button type="button" title="Excluir cadastro" onClick={() => excluir(p)} disabled={String(p.id).startsWith("demo-")} className="rounded-lg p-2 text-destructive hover:bg-destructive/10 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button></div></td>
         </tr>)}</tbody>
       </table>
       {filtrados.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Nenhum professor encontrado.</p>}
@@ -121,7 +150,7 @@ function ListaProfessores({ userId }: { userId: string }) {
     </div>
     <Dialog open={novoAberto} onOpenChange={setNovoAberto}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader><DialogTitle>Cadastrar novo professor</DialogTitle><DialogDescription>Preencha os dados do professor seguindo o padrão do cadastro de alunos. Os campos de responsável, colégio e cobrança não se aplicam.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{professorEditando ? "Alterar cadastro do professor" : "Cadastrar novo professor"}</DialogTitle><DialogDescription>Preencha os dados do professor seguindo o padrão do cadastro de alunos. Os campos de responsável, colégio e cobrança não se aplicam.</DialogDescription></DialogHeader>
         <form onSubmit={salvar} className="divide-y rounded-2xl border bg-card">
           <section className="space-y-4 p-5">
             <div className="flex items-center gap-2"><UserRound className="h-5 w-5 text-primary-foreground" /><h3 className="font-semibold text-foreground">Dados do professor</h3></div>
@@ -168,13 +197,13 @@ function ListaProfessores({ userId }: { userId: string }) {
               {disciplinas.length > 0 && <p className="text-xs text-muted-foreground">{disciplinas.length} disciplina(s) selecionada(s).</p>}
             </div>
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-foreground">Turma / horário</label>
-              {carregandoHorarios ? <p className="text-sm text-muted-foreground">Carregando horários cadastrados…</p> : horarios.length === 0 ? <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Ainda não há horário cadastrado. Cadastre primeiro um horário na área <strong>Turmas</strong>; depois ele aparecerá aqui para seleção.</div> : <select value={turma} onChange={(e) => setTurma(e.target.value)} className={inputCls}><option value="">Selecione um horário cadastrado</option>{horarios.map((h) => <option key={h.id} value={h.rotulo}>{h.rotulo}{h.nome ? ` · ${h.nome}` : ""}</option>)}</select>}
+              <label className="block text-sm font-semibold text-foreground">Turmas / horários (selecione todos os que se aplicam)</label>
+              {carregandoHorarios ? <p className="text-sm text-muted-foreground">Carregando horários cadastrados…</p> : horarios.length === 0 ? <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Ainda não há horário cadastrado. Cadastre primeiro um horário na área <strong>Turmas</strong>; depois ele aparecerá aqui para seleção.</div> : <div className="max-h-56 space-y-2 overflow-y-auto rounded-xl border p-3">{horarios.map((h) => <label key={h.id} className="flex cursor-pointer items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={turmasSelecionadas.includes(h.rotulo)} onChange={(e) => setTurmasSelecionadas((atual) => e.target.checked ? (atual.includes(h.rotulo) ? atual : [...atual, h.rotulo]) : atual.filter((x) => x !== h.rotulo))} className="h-4 w-4 accent-primary" /><span>{h.rotulo}{h.nome ? ` · ${h.nome}` : ""}</span></label>)}</div>}
               <p className="text-xs text-muted-foreground">As opções são carregadas automaticamente dos horários já cadastrados no sistema.</p>
             </div>
           </section>
           {erro && <p role="alert" className="p-4 text-sm font-medium text-destructive">{erro}</p>}
-          <div className="flex justify-end gap-2 p-5"><button type="button" onClick={() => setNovoAberto(false)} className={btnNeutro}><X className="mr-1 inline h-4 w-4" />Cancelar</button><button type="submit" disabled={salvando || carregandoHorarios} className={btnPrimario}>{salvando ? "Salvando…" : "Salvar professor"}</button></div>
+          <div className="flex justify-end gap-2 p-5"><button type="button" onClick={() => { setNovoAberto(false); limparFormulario(); }} className={btnNeutro}><X className="mr-1 inline h-4 w-4" />Cancelar</button><button type="submit" disabled={salvando || carregandoHorarios} className={btnPrimario}>{salvando ? "Salvando…" : professorEditando ? "Salvar alterações" : "Salvar professor"}</button></div>
         </form>
       </DialogContent>
     </Dialog>
