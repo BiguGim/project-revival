@@ -41,7 +41,7 @@ const demoEventos = (ano: number, mes: number): EventoSalvo[] => {
   }));
 };
 
-export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstracao = true, completo = false }: { alunos?: Aluno[]; eventos?: EventoAgenda[]; conta?: ReactNode; demonstracao?: boolean; completo?: boolean }) {
+export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstracao = true, completo = false, compacto = false }: { alunos?: Aluno[]; eventos?: EventoAgenda[]; conta?: ReactNode; demonstracao?: boolean; completo?: boolean; compacto?: boolean }) {
   const [dia, setDia] = useState(() => new Date());
   const [mes, setMes] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [visualizacao, setVisualizacao] = useState<Visualizacao>("mes");
@@ -131,6 +131,46 @@ export function CalendarioAgenda({ alunos = [], eventos = [], conta, demonstraca
   const atualizarCategoria = (id: string, alteracoes: Partial<CategoriaAgenda>) => setCategorias((atuais) => atuais.map((item) => item.id === id ? { ...item, ...alteracoes } : item));
   const excluirCategoria = (id: string) => setCategorias((atuais) => atuais.filter((item) => item.id !== id));
   const corDoEvento = (e: EventoAgenda | EventoSalvo) => "cor" in e ? CORES[e.cor] : e.tipo === "aniversario" ? CORES.rosa : e.tipo === "vencimento" ? CORES.amarelo : CORES.azul;
+
+  if (compacto) {
+    const inicioSemana = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate() - dia.getDay());
+    const diasSemana = Array.from({ length: 7 }, (_, i) => new Date(inicioSemana.getFullYear(), inicioSemana.getMonth(), inicioSemana.getDate() + i));
+    const proximos = eventosVisiveis.filter((evento) => evento.data >= selecionado).sort((a, b) => a.data.localeCompare(b.data) || (a.hora ?? "").localeCompare(b.hora ?? "")).slice(0, 4);
+    const mudarMes = (delta: number) => {
+      const proximo = new Date(mes.getFullYear(), mes.getMonth() + delta, 1);
+      setMes(proximo);
+      setDia(new Date(proximo.getFullYear(), proximo.getMonth(), Math.min(dia.getDate(), new Date(proximo.getFullYear(), proximo.getMonth() + 1, 0).getDate())));
+    };
+    return <aside className="w-full rounded-2xl border bg-card p-4 sm:p-5" aria-label="Agenda rápida">
+      <div className="flex items-center justify-between gap-2">
+        <button type="button" aria-label="Mês anterior" onClick={() => mudarMes(-1)} className="rounded-lg border p-1.5 hover:bg-muted"><ChevronLeft className="size-4" /></button>
+        <h2 className="text-sm font-bold capitalize">{mes.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</h2>
+        <button type="button" aria-label="Próximo mês" onClick={() => mudarMes(1)} className="rounded-lg border p-1.5 hover:bg-muted"><ChevronRight className="size-4" /></button>
+      </div>
+      <div className="mt-4 grid grid-cols-7 gap-1 text-center">
+        {["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map((nome) => <span key={nome} className="py-1 text-[10px] text-muted-foreground">{nome}</span>)}
+        {diasSemana.map((d) => {
+          const chave = iso(d);
+          const marcado = eventosVisiveis.some((evento) => evento.data === chave);
+          return <button key={chave} type="button" onClick={() => { setDia(d); setMes(new Date(d.getFullYear(), d.getMonth(), 1)); }} className={`relative mx-auto flex size-8 items-center justify-center rounded-lg text-xs transition hover:bg-muted ${chave === selecionado ? "bg-sky-100 font-bold text-sky-800 ring-1 ring-sky-300" : d.getMonth() !== mes.getMonth() ? "text-muted-foreground/40" : "text-foreground"}`}>
+            {d.getDate()}{marcado && <i className="absolute bottom-0.5 size-1 rounded-full bg-primary" />}
+          </button>;
+        })}
+      </div>
+      <div className="mt-5 border-t pt-4">
+        <div className="flex items-center justify-between"><h3 className="text-base font-bold">Agenda</h3><button type="button" onClick={hoje} className="text-xs text-muted-foreground hover:text-foreground">Hoje</button></div>
+        <p className="mt-1 text-xs text-muted-foreground">Próximos compromissos</p>
+        <div className="mt-3 grid gap-2">
+          {proximos.map((evento) => <button key={evento.id} type="button" onClick={() => { const dataEvento = new Date(`${evento.data}T12:00:00`); setDia(dataEvento); setMes(new Date(dataEvento.getFullYear(), dataEvento.getMonth(), 1)); }} className={`grid w-full grid-cols-[3.4rem_minmax(0,1fr)] items-center rounded-lg border-l-[3px] p-2.5 text-left ${corDoEvento(evento).classe}`}>
+            <span className="border-r border-current/15 pr-2 text-[10px] font-semibold">{evento.hora ?? new Date(`${evento.data}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</span>
+            <span className="min-w-0 pl-2"><span className="block truncate text-[10px] opacity-75">{evento.detalhe}</span><span className="mt-0.5 block truncate text-xs font-semibold">{evento.titulo}</span></span>
+          </button>)}
+          {!proximos.length && <div className="rounded-xl bg-muted/60 px-3 py-6 text-center"><Clock className="mx-auto size-5 text-muted-foreground" /><p className="mt-2 text-xs text-muted-foreground">Nenhum compromisso próximo.</p></div>}
+        </div>
+        <Link to="/calendario" className="mt-4 block rounded-lg border px-3 py-2 text-center text-xs font-medium text-foreground hover:bg-muted">Abrir calendário completo</Link>
+      </div>
+    </aside>;
+  }
 
   return <div className="w-full min-w-0">
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
