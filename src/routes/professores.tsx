@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { q } from "@/lib/consultas";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "endereco">;
+type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "data_nascimento" | "enderecos">;\ntype Endereco = { cep: string; endereco: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string; nome: string };\nconst ENDERECO_VAZIO: Endereco = { cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "", nome: "" };
 
 const DISCIPLINAS: { etapa: string; itens: string[] }[] = [
   { etapa: "Alfabetização e Educação Infantil", itens: ["Alfabetização", "Letramento", "Educação Infantil", "Pré-escola", "Psicomotricidade", "Literatura Infantil"] },
@@ -21,11 +21,11 @@ const DISCIPLINAS: { etapa: string; itens: string[] }[] = [
 ];
 
 const DEMONSTRACAO: Omit<Professor, "id">[] = [
-  { nome: "Prof.ª Elizabeth Johnson", email: "elizabeth@escola.edu", codigo: "SJ-ENG-123", disciplina: "Língua Inglesa e Literatura", turmas: "9A, 10B", telefone: "(21) 5555-0101", endereco: "Rua das Flores, 123 · Centro" },
-  { nome: "Prof. Carlos Garcia", email: "carlos@escola.edu", codigo: "GRC-HIS-456", disciplina: "História", turmas: "8C, 11A", telefone: "(21) 5555-0102", endereco: "Av. Brasil, 456 · Centro" },
-  { nome: "Prof.ª Angela Jackson", email: "angela@escola.edu", codigo: "JCK-MAT-789", disciplina: "Matemática", turmas: "7A, 12 AP", telefone: "(21) 5555-0103", endereco: "Rua das Palmeiras, 789" },
-  { nome: "Prof. Luís Rodrigues", email: "luis@escola.edu", codigo: "ROD-DRA-012", disciplina: "Artes Cênicas", turmas: "Clube de Teatro", telefone: "(21) 5555-0104", endereco: "Rua do Ipê, 12" },
-  { nome: "Prof.ª Susan Chen", email: "susan@escola.edu", codigo: "CHN-SCI-345", disciplina: "Ciências", turmas: "8B, 9B", telefone: "(21) 5555-0105", endereco: "Rua Birches, 345" },
+  { nome: "Prof.ª Elizabeth Johnson", email: "elizabeth@escola.edu", codigo: "SJ-ENG-123", disciplina: "Língua Inglesa e Literatura", turmas: "9A, 10B", telefone: "(21) 5555-0101", data_nascimento: "1985-04-12", enderecos: [{ ...ENDERECO_VAZIO, cep: "20000-000", endereco: "Rua das Flores", numero: "123", bairro: "Centro", cidade: "Rio de Janeiro", estado: "RJ" }] },
+  { nome: "Prof. Carlos Garcia", email: "carlos@escola.edu", codigo: "GRC-HIS-456", disciplina: "História", turmas: "8C, 11A", telefone: "(21) 5555-0102", data_nascimento: "1979-09-23", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Av. Brasil", numero: "456", bairro: "Centro", cidade: "Rio de Janeiro", estado: "RJ" }] },
+  { nome: "Prof.ª Angela Jackson", email: "angela@escola.edu", codigo: "JCK-MAT-789", disciplina: "Matemática", turmas: "7A, 12 AP", telefone: "(21) 5555-0103", data_nascimento: "1990-02-08", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua das Palmeiras", numero: "789", bairro: "Jardim", cidade: "Duque de Caxias", estado: "RJ" }] },
+  { nome: "Prof. Luís Rodrigues", email: "luis@escola.edu", codigo: "ROD-DRA-012", disciplina: "Artes Cênicas", turmas: "Clube de Teatro", telefone: "(21) 5555-0104", data_nascimento: "1988-11-30", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua do Ipê", numero: "12", bairro: "Centro", cidade: "Duque de Caxias", estado: "RJ" }] },
+  { nome: "Prof.ª Susan Chen", email: "susan@escola.edu", codigo: "CHN-SCI-345", disciplina: "Ciências", turmas: "8B, 9B", telefone: "(21) 5555-0105", data_nascimento: "1982-06-17", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua Birches", numero: "345", bairro: "Jardim", cidade: "Rio de Janeiro", estado: "RJ" }] },
 ];
 
 export const Route = createFileRoute("/professores")({
@@ -58,7 +58,7 @@ function ListaProfessores({ userId }: { userId: string }) {
   const { data: horarios = [], isLoading: carregandoHorarios } = useQuery(q.turmas(userId));
   const demonstracao = cadastrados.length === 0;
   const professores: Professor[] = demonstracao ? DEMONSTRACAO.map((p, i) => ({ ...p, id: `demo-${i}` })) : cadastrados;
-  const filtrados = useMemo(() => professores.filter((p) => [p.nome, p.email, p.codigo, p.disciplina, p.turmas, p.telefone, p.endereco].join(" ").toLocaleLowerCase("pt-BR").includes(busca.toLocaleLowerCase("pt-BR"))), [professores, busca]);
+  const filtrados = useMemo(() => professores.filter((p) => [p.nome, p.email, p.codigo, p.disciplina, p.turmas, p.telefone, JSON.stringify(p.enderecos ?? [])].join(" ").toLocaleLowerCase("pt-BR").includes(busca.toLocaleLowerCase("pt-BR"))), [professores, busca]);
 
   const adicionarDisciplina = () => {
     const valor = novaDisciplina.trim();
@@ -76,12 +76,12 @@ function ListaProfessores({ userId }: { userId: string }) {
     setErro("");
     const { error } = await supabase.from("professores").insert({
       nome: nome.trim(), email: email.trim(), codigo: codigo.trim(),
-      disciplina: disciplinas.join(", "), turmas: turma, telefone: telefone.trim(), endereco: endereco.trim(),
+      disciplina: disciplinas.join(", "), turmas: turma, telefone: telefone.trim(), data_nascimento: nascimento || null, enderecos: enderecos.filter((en) => Object.values(en).some((v) => v.trim())),
     });
     setSalvando(false);
     if (error) return setErro("Não foi possível salvar o professor. Verifique a conexão e tente novamente.");
     await qc.invalidateQueries({ queryKey: ["professores", userId] });
-    setNome(""); setEmail(""); setCodigo(""); setDisciplinas([]); setNovaDisciplina(""); setTurma(""); setTelefone(""); setEndereco("");
+    setNome(""); setEmail(""); setCodigo(""); setDisciplinas([]); setNovaDisciplina(""); setTurma(""); setTelefone(""); setNascimento(""); setEnderecos([ENDERECO_VAZIO]);
     setNovoAberto(false);
   };
 
@@ -97,10 +97,10 @@ function ListaProfessores({ userId }: { userId: string }) {
     <div className="overflow-x-auto rounded-3xl border bg-card p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold text-foreground">Todos os professores</h3>{demonstracao && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Dados demonstrativos</span>}</div>
       <table className="w-full min-w-[68rem] text-sm">
-        <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina(s)</th><th className="px-3 py-3">Turma/horário</th><th className="px-3 py-3">Telefone</th><th className="rounded-r-lg px-3 py-3">Endereço</th></tr></thead>
+        <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina(s)</th><th className="px-3 py-3">Turma/horário</th><th className="px-3 py-3">Telefone</th><th className="rounded-r-lg px-3 py-3">Aniversário</th></tr></thead>
         <tbody>{filtrados.map((p) => <tr key={p.id} className="border-b last:border-0 text-muted-foreground hover:bg-muted/40">
           <td className="px-3 py-3"><div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">{p.nome.split(" ").filter((x) => !["Prof.", "Prof.ª"].includes(x)).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</span><span><span className="block font-medium text-foreground">{p.nome}</span><span className="block text-xs">{p.email || "—"}</span></span></div></td>
-          <td className="px-3 py-3 font-medium text-foreground">{p.codigo || "—"}</td><td className="px-3 py-3">{p.disciplina}</td><td className="px-3 py-3">{p.turmas || "—"}</td><td className="px-3 py-3">{p.telefone || "—"}</td><td className="px-3 py-3">{p.endereco || "—"}</td>
+          <td className="px-3 py-3 font-medium text-foreground">{p.codigo || "—"}</td><td className="px-3 py-3">{p.disciplina}</td><td className="px-3 py-3">{p.turmas || "—"}</td><td className="px-3 py-3">{p.telefone || "—"}</td><td className="px-3 py-3">{p.data_nascimento ? new Date(`${p.data_nascimento}T12:00:00`).toLocaleDateString("pt-BR") : "—"}</td>
         </tr>)}</tbody>
       </table>
       {filtrados.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Nenhum professor encontrado.</p>}
