@@ -55,10 +55,10 @@ function Clientes({ userId }: { userId: string }) {
     await supabase.from("clientes").delete().eq("id", id);
     qc.invalidateQueries({ queryKey: ["clientes"] });
   };
-  if (isPending || !lista) return null;
-  const demonstracao = lista.length === 0;
-  const alunosExibidos = demonstracao ? ALUNOS_DEMONSTRACAO : lista;
+  const demonstracao = lista?.length === 0;
+  const alunosExibidos = demonstracao ? ALUNOS_DEMONSTRACAO : lista ?? [];
   const filtrados = useMemo(() => alunosExibidos.filter((c) => [c.nome, c.responsavel, c.data_nascimento, c.celular, c.telefone, c.email].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR").includes(busca.toLocaleLowerCase("pt-BR"))), [alunosExibidos, busca]);
+  if (isPending || !lista) return null;
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
