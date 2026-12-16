@@ -106,6 +106,7 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
   };
 
   return (
+    <>
     <form onSubmit={salvar} className="max-w-3xl divide-y rounded-3xl border bg-card">
       <section className="p-6">
         <h2 className="text-base font-bold text-foreground">Perfil do aluno</h2>
@@ -280,5 +281,6 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
         </div>
       </div>
     )}
+    </>
   );
 }
