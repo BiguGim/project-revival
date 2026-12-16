@@ -75,7 +75,8 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
     if (id === servicoId) { setServicoId(""); setServicoNome(""); setValorMensal(""); setMeses([]); return; }
     setServicoId(id); setServicoNome(nomeServico); setValorMensal(num(valor));
   };
-  const [salvando, setSalvando] = useState(false);\n  const [mostrarCadastroServico, setMostrarCadastroServico] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [mostrarCadastroServico, setMostrarCadastroServico] = useState(false);
   const [contrato, setContrato] = useState<{ aluno: Tables<"clientes">; novo: boolean } | null>(null);
   const [erro, setErro] = useState("");
   const doc = perfil === "fisica" ? "CPF" : "CNPJ";
