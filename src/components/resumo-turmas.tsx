@@ -87,7 +87,6 @@ export function ResumoTurmas({ r, alunos, diarios, valoresVisiveis }: { r: Retur
             <p className="text-xs uppercase tracking-wider">Estudantes</p>
           </div>
           <p className="mt-1 text-2xl font-bold">{r.total}</p>
-          <p className="mt-1 text-sm opacity-80" data-testid="alunos-por-genero">{r.alunos} {r.alunos === 1 ? "aluno" : "alunos"} · {r.alunas} {r.alunas === 1 ? "aluna" : "alunas"}{r.outros ? ` · {r.outros} sem gênero informado` : ""}</p>
         </div>
         <div className="rounded-2xl bg-accent p-3 text-accent-foreground">
           <div className="flex items-center gap-2">
@@ -95,7 +94,6 @@ export function ResumoTurmas({ r, alunos, diarios, valoresVisiveis }: { r: Retur
             <p className="text-xs uppercase tracking-wider">Horários</p>
           </div>
           <p className="mt-1 text-2xl font-bold">{r.turmas.length}</p>
-          <p className="mt-1 text-xs">Turmas cadastradas</p>
         </div>
         <div className="rounded-2xl bg-secondary p-3 text-secondary-foreground">
           <div className="flex items-center gap-2">
