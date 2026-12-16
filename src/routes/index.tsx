@@ -180,7 +180,7 @@ function Painel({ userId }: { userId: string }) {
           <ResumoTurmas r={resumoTurmas(alunosTurmas, horarios.map((t) => t.rotulo))} alunos={alunosTurmas.map((a) => ({ id: a.id, turma: a.turma }))} diarios={diariosPainel} />
         </section>
 
-        <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <section className="mt-8 grid grid-cols-2 gap-2 md:grid-cols-4">
           <div className="rounded-2xl bg-secondary p-5 text-secondary-foreground">
             <Wallet className="h-5 w-5 opacity-70" />
             <p className="mt-3 text-xs uppercase tracking-wider opacity-70">Total recebido dos alunos</p>
@@ -188,9 +188,11 @@ function Painel({ userId }: { userId: string }) {
           </div>
           {TIPOS.map((t) => (
             <button key={t.id} onClick={() => setFiltro(filtro === t.id ? "todos" : t.id)}
-              className={`rounded-2xl border bg-card p-5 text-left transition hover:-translate-y-1 hover:shadow-lg ${filtro === t.id ? "ring-2 ring-primary" : ""}`}>
-              <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${t.cls}`}><t.icon className="h-4 w-4" /></span>
-              <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">{t.label}</p>
+              className={`rounded-2xl border bg-card p-3 text-left transition hover:-translate-y-1 hover:shadow-lg ${filtro === t.id ? "ring-2 ring-primary" : ""}`}>
+              <div className="flex items-center gap-2">
+                <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${t.cls}`}><t.icon className="h-4 w-4" /></span>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">{t.label}</p>
+              </div>
               <p className="mt-1 text-xl font-bold text-foreground">{brl(totais[t.id] ?? 0)}</p>
             </button>
           ))}
