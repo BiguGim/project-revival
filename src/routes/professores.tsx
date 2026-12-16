@@ -10,7 +10,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { q } from "@/lib/consultas";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "data_nascimento" | "enderecos">;\ntype Endereco = { cep: string; endereco: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string; nome: string };\nconst ENDERECO_VAZIO: Endereco = { cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "", nome: "" };
+type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "data_nascimento" | "enderecos">;
+type Endereco = { cep: string; endereco: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string; nome: string };
+const ENDERECO_VAZIO: Endereco = { cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "", nome: "" };
 
 const DISCIPLINAS: { etapa: string; itens: string[] }[] = [
   { etapa: "Alfabetização e Educação Infantil", itens: ["Alfabetização", "Letramento", "Educação Infantil", "Pré-escola", "Psicomotricidade", "Literatura Infantil"] },
@@ -44,7 +46,9 @@ function ListaProfessores({ userId }: { userId: string }) {
   const [novaDisciplina, setNovaDisciplina] = useState("");
   const [turma, setTurma] = useState("");
   const [telefone, setTelefone] = useState("");
-  const [endereco, setEndereco] = useState("");
+  const [nascimento, setNascimento] = useState("");
+  const [enderecos, setEnderecos] = useState<Endereco[]>([ENDERECO_VAZIO]);
+  const mudarEndereco = (i: number, campo: keyof Endereco, valor: string) => setEnderecos((lista) => lista.map((en, j) => j === i ? { ...en, [campo]: valor } : en));
   const [erro, setErro] = useState("");
   const [salvando, setSalvando] = useState(false);
   const { data: cadastrados = [], isPending } = useQuery({
@@ -85,7 +89,6 @@ function ListaProfessores({ userId }: { userId: string }) {
     setNovoAberto(false);
   };
 
-  if (isPending) return null;
   return <div className="space-y-4">
     <div className="flex flex-col gap-3 rounded-2xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
       <div><h2 className="font-bold text-foreground">Lista de Professores</h2><p className="text-xs text-muted-foreground">{filtrados.length} professores encontrados</p></div>
@@ -117,8 +120,18 @@ function ListaProfessores({ userId }: { userId: string }) {
               <label className="block text-sm font-semibold text-foreground">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="professor@escola.com" className={inputCls} /></label>
               <label className="block text-sm font-semibold text-foreground">Telefone do professor<input type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(21) 99999-9999" className={inputCls} /></label>
               <label className="block text-sm font-semibold text-foreground">Código / ID<input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Ex.: PROF-001" className={inputCls} /></label>
-              <label className="block text-sm font-semibold text-foreground">Endereço<input value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" className={inputCls} /></label>
+              <label className="block text-sm font-semibold text-foreground">Data de nascimento<input type="date" max="9999-12-31" value={nascimento} onChange={(e) => setNascimento(e.target.value)} className={inputCls} /></label>
             </div>
+          </section>
+          <section className="space-y-4 p-5">
+            <h3 className="font-semibold text-foreground">Endereço</h3>
+            {enderecos.map((en, i) => <div key={i} className="space-y-3 rounded-xl border p-3">
+              <div className="flex items-center justify-between"><p className="text-sm font-semibold text-foreground">Endereço {String(i + 1).padStart(2, "0")}</p>{i > 0 && <button type="button" onClick={() => setEnderecos((lista) => lista.filter((_, j) => j !== i))} className="text-xs text-destructive">Remover</button>}</div>
+              <div className="grid gap-3 sm:grid-cols-6">
+                {([["cep","CEP","sm:col-span-2"],["endereco","Logradouro","sm:col-span-4"],["numero","Número","sm:col-span-2"],["complemento","Complemento","sm:col-span-2"],["bairro","Bairro","sm:col-span-2"],["cidade","Cidade","sm:col-span-4"],["estado","Estado","sm:col-span-2"],["nome","Nome do endereço","sm:col-span-4"]] as const).map(([campo,label,span]) => <label key={campo} className={`block text-sm font-semibold text-foreground ${span}`}>{label}<input value={en[campo]} maxLength={campo === "estado" ? 2 : undefined} onChange={(e) => mudarEndereco(i,campo,campo === "estado" ? e.target.value.toUpperCase() : e.target.value)} className={inputCls} /></label>)}
+              </div>
+            </div>)}
+            <button type="button" onClick={() => setEnderecos((lista) => [...lista, ENDERECO_VAZIO])} className="text-sm font-semibold text-primary-foreground"><Plus className="mr-1 inline h-4 w-4" />Adicionar outro endereço</button>
           </section>
           <section className="space-y-4 p-5">
             <div className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-primary-foreground" /><h3 className="font-semibold text-foreground">Disciplinas e horários</h3></div>
