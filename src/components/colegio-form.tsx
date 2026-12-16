@@ -8,7 +8,7 @@ import { Campo, Escolha, btnNeutro, btnPrimario, inputCls } from "@/components/c
 type Rede = "particular" | "publica";
 const REDES: { id: Rede; label: string }[] = [{ id: "particular", label: "Particular" }, { id: "publica", label: "Pública" }];
 
-export function ColegioForm({ inicial }: { inicial?: Tables<"colegios"> }) {
+export function ColegioForm({ inicial, onSaved, onCancel }: { inicial?: Tables<"colegios">; onSaved?: (colegio: Tables<"colegios">) => void; onCancel?: () => void }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [c, setC] = useState({
@@ -25,7 +25,7 @@ export function ColegioForm({ inicial }: { inicial?: Tables<"colegios"> }) {
     e.preventDefault();
     setSalvando(true); setErro("");
     const reg = { ...c, nome: c.nome.trim(), estado: c.estado.toUpperCase(), rede };
-    const r = inicial ? await supabase.from("colegios").update(reg).eq("id", inicial.id) : await supabase.from("colegios").insert(reg);
+    const r = inicial ? await supabase.from("colegios").update(reg).eq("id", inicial.id) : await supabase.from("colegios").insert(reg).select().single();
     setSalvando(false);
     if (r.error) return setErro("Não foi possível salvar o colégio. Tente de novo.");
     await qc.invalidateQueries({ queryKey: ["colegios"] });
@@ -73,7 +73,7 @@ export function ColegioForm({ inicial }: { inicial?: Tables<"colegios"> }) {
       </section>
       <div className="flex flex-wrap items-center justify-end gap-3 p-6">
         {erro && <p role="alert" className="mr-auto text-sm text-destructive">{erro}</p>}
-        <Link to="/cadastros/colegios" className={btnNeutro}>Cancelar</Link>
+        {onCancel ? <button type="button" onClick={onCancel} className={btnNeutro}>Cancelar</button> : <Link to="/cadastros/colegios" className={btnNeutro}>Cancelar</Link>}
         <button type="submit" disabled={salvando} className={btnPrimario}>{inicial ? "Salvar Colégio" : "Adicionar Colégio"}</button>
       </div>
     </form>
