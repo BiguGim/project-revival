@@ -66,7 +66,10 @@ function Painel({ userId }: { userId: string }) {
     queryFn: async () => {
       const { data, error } = await supabase.from("pagamentos").select("*").order("data", { ascending: false });
       if (error) throw error;
-      return data.map((p) => ({ ...p, valor: Number(p.valor), anexos: (p.anexos ?? []) as Anexo[], dados_pix: normalizarDadosPix(p.dados_pix) })) as Pagamento[];
+      const { data: alunos, error: erroAlunos } = await supabase.from("clientes").select("nome, matricula_ativa, excluido_em");
+      if (erroAlunos) throw erroAlunos;
+      const nomesInativos = new Set((alunos ?? []).filter((a: any) => a.matricula_ativa === false || !!a.excluido_em).map((a: any) => String(a.nome || "").trim().toLocaleLowerCase()));
+      return data.filter((p: any) => p.status === "pago" || !nomesInativos.has(String(p.aluno || p.cliente || "").trim().toLocaleLowerCase())).map((p) => ({ ...p, valor: Number(p.valor), anexos: (p.anexos ?? []) as Anexo[], dados_pix: normalizarDadosPix(p.dados_pix) })) as Pagamento[];
     },
   });
   const { data: modelo = MODELO_INICIAL } = useQuery({
