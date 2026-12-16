@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { ColegioForm } from "@/components/colegio-form";
 import { useQuery } from "@tanstack/react-query";
 import { School } from "lucide-react";
 import { inputCls } from "@/components/campos";
@@ -10,7 +10,7 @@ import { sugerirColegios } from "@/lib/escola";
 export function CampoColegio({ userId, valor, onChange }: { userId: string; valor: string; onChange: (v: string) => void }) {
   const { data: colegios = [] } = useQuery(q.colegios(userId));
   const [aberto, setAberto] = useState(false);
-  const [ativo, setAtivo] = useState(-1);
+  const [ativo, setAtivo] = useState(-1);\n  const [novoColegio, setNovoColegio] = useState(false);
   const exato = colegios.some((c) => c.nome === valor);
   const sugestoes = sugerirColegios(colegios.map((c) => c.nome), exato ? "" : valor);
   const escolher = (nome: string) => { onChange(nome); setAberto(false); setAtivo(-1); };
@@ -43,7 +43,7 @@ export function CampoColegio({ userId, valor, onChange }: { userId: string; valo
             ))}
           </ul>
           {sugestoes.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{colegios.length === 0 ? "Nenhum colégio cadastrado ainda." : "Nenhum colégio cadastrado com esse nome."}</p>}
-          <Link to="/cadastros/colegios/novo" target="_blank" className="block rounded-lg px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-accent">+ Cadastrar novo colégio</Link>
+          <button type="button" onClick={() => { setAberto(false); setNovoColegio(true); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-primary-foreground hover:bg-accent">+ Cadastrar novo colégio sem sair do aluno</button>
         </div>
       )}
     </div>
