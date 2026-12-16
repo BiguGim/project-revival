@@ -36,6 +36,13 @@
       "when": 1797432000000,
       "tag": "0004_professores_foto",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797454636534,
+      "tag": "0005_professores_e_matriculas",
+      "breakpoints": true
     }
   ]
 }

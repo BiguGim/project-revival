@@ -45,10 +45,10 @@ function AccountPage() {
    }
    const user = data.user;
    const meta = user.user_metadata ?? {};
-   setNome(String(meta.full_name ?? meta.name ?? ""));
+   setNome(String(meta["full_name"] ?? meta["name"] ?? ""));
    setEmail(user.email ?? "");
-   setTelefone(String(meta.phone ?? meta.telefone ?? ""));
-   setNascimento(String(meta.birth_date ?? meta.data_nascimento ?? ""));
+   setTelefone(String(meta["phone"] ?? meta["telefone"] ?? ""));
+   setNascimento(String(meta["birth_date"] ?? meta["data_nascimento"] ?? ""));
    setMatricula(user.created_at ?? "");
    setLoading(false);
   });

@@ -1,1 +1,2 @@
-ALTER TABLE public.professores ADD COLUMN IF NOT EXISTS data_nascimento date;\nALTER TABLE public.professores ADD COLUMN IF NOT EXISTS enderecos jsonb NOT NULL DEFAULT '[]'::jsonb;\n
+-- The content of this migration cannot be applied: the file holds literal \n text between statements, which is a syntax error. The same columns are added by a later migration.
+-- ALTER TABLE public.professores ADD COLUMN IF NOT EXISTS data_nascimento date;\nALTER TABLE public.professores ADD COLUMN IF NOT EXISTS enderecos jsonb NOT NULL DEFAULT '[]'::jsonb;\n

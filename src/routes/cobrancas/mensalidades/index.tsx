@@ -93,8 +93,7 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   const exportar = () => {
     const cabecalho = ["Aluno", "Responsável", "Turma", "Mês", "Valor", "Vencimento", "Status", "Data pagamento", "Forma", "ID transação"];
     const dados = filtrados.map((l) => [l.nome,l.responsavel,l.turma,nomeMes(l.mes),l.valor.toFixed(2).replace(".",","),l.vencimento,l.status,l.pagamento?.data || "",l.pagamento?.tipo || "",normalizarDadosPix(l.pagamento?.dados_pix).transacao]);
-    const csv = [cabecalho,...dados].map((linha) => linha.map((v) => '"' + String(v ?? "").replaceAll('"','""') + '"').join(";")).join("
-");
+    const csv = [cabecalho,...dados].map((linha) => linha.map((v) => '"' + String(v ?? "").replaceAll('"','""') + '"').join(";")).join("\n");
     const url = URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
     const a = document.createElement("a"); a.href=url; a.download="mensalidades.csv"; a.click(); URL.revokeObjectURL(url);
   };

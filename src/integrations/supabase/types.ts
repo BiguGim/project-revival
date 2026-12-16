@@ -97,14 +97,18 @@ export type Database = {
           created_at: string
           data_matricula: string | null
           data_nascimento: string | null
+          desativado_em: string | null
           documento: string
           email: string
           email_secundario: string
           enderecos: NonNullable<Json>
+          excluido_em: string | null
           foto: string
           genero: string
           id: string
+          matricula_ativa: boolean
           mensalidade: Json | null
+          motivo_desativacao: string | null
           nome: string
           perfil: string
           responsavel: string
@@ -122,14 +126,18 @@ export type Database = {
           created_at?: string
           data_matricula?: string | null
           data_nascimento?: string | null
+          desativado_em?: string | null
           documento?: string
           email?: string
           email_secundario?: string
           enderecos?: NonNullable<Json>
+          excluido_em?: string | null
           foto?: string
           genero?: string
           id?: string
+          matricula_ativa?: boolean
           mensalidade?: Json | null
+          motivo_desativacao?: string | null
           nome: string
           perfil?: string
           responsavel?: string
@@ -146,14 +154,18 @@ export type Database = {
           created_at?: string
           data_matricula?: string | null
           data_nascimento?: string | null
+          desativado_em?: string | null
           documento?: string
           email?: string
           email_secundario?: string
           enderecos?: NonNullable<Json>
+          excluido_em?: string | null
           foto?: string
           genero?: string
           id?: string
+          matricula_ativa?: boolean
           mensalidade?: Json | null
+          motivo_desativacao?: string | null
           nome?: string
           perfil?: string
           responsavel?: string
@@ -747,6 +759,55 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      professores: {
+        Row: {
+          codigo: string
+          created_at: string
+          data_nascimento: string | null
+          disciplina: string
+          email: string
+          endereco: string
+          enderecos: NonNullable<Json>
+          foto: string
+          id: string
+          nome: string
+          telefone: string
+          turmas: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          codigo?: string
+          created_at?: string
+          data_nascimento?: string | null
+          disciplina: string
+          email?: string
+          endereco?: string
+          enderecos?: NonNullable<Json>
+          foto?: string
+          id?: string
+          nome: string
+          telefone?: string
+          turmas?: string
+          user_id?: string
+        }
+        Update: {
+          codigo?: string
+          created_at?: string
+          data_nascimento?: string | null
+          disciplina?: string
+          email?: string
+          endereco?: string
+          enderecos?: NonNullable<Json>
+          foto?: string
+          id?: string
+          nome?: string
+          telefone?: string
+          turmas?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       recibo_modelos: {
         Row: {
