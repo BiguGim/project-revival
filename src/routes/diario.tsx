@@ -124,7 +124,12 @@ function Diario({ userId }: { userId: string }) {
     return { ...e, professores: novo.length ? novo : [p] };
   });
 
-  if (!turmas.length) return <p className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-muted-foreground">Cadastre uma turma na página Turmas para abrir o diário.</p>;
+  if (!turmas.length && !modoTeste) return (
+    <div className="grid gap-3 rounded-2xl border border-dashed bg-card px-4 py-10 text-center">
+      <p className="text-muted-foreground">Nenhuma turma cadastrada. Você pode abrir uma demonstração com alunos e frequências fictícias sem alterar os dados reais.</p>
+      <button type="button" onClick={() => setModoTeste(true)} className={`${btnPrimario} mx-auto`}>Ver demonstração de presença</button>
+    </div>
+  );
 
   const celula = "border border-diario-linha";
   return (
@@ -208,7 +213,7 @@ function Diario({ userId }: { userId: string }) {
                   <td className={`${celula} truncate px-2 py-1 uppercase`}>{a.nome}</td>
                   {dias.map((d) => {
                     if (d.tipo === "sabado" || d.tipo === "domingo") return <td key={d.dia} className={`${celula} bg-diario-fds`} />;
-                    if (!diaAtivo(d, estado.sextas_ativas)) return <td key={d.dia} className={`${celula} bg-muted/60`} />;
+                    if (!diaAtivo(d, sextasVisiveis)) return <td key={d.dia} className={`${celula} bg-muted/60`} />;
                     const falta = fa.includes(d.dia);
                     return (
                       <td key={d.dia} className={`${celula} p-0 text-center`}>
