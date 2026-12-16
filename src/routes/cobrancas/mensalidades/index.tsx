@@ -38,7 +38,7 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
   const [statusFiltro, setStatusFiltro] = useState("Todos");
   const [mesFiltro, setMesFiltro] = useState("Todos");
   const [pagina, setPagina] = useState(1);
-  const [selecionada, setSelecionada] = useState<Linha | null>(null);
+  const [selecionada, setSelecionada] = useState<Linha | null>(null);\n  const [mostrarDesativados, setMostrarDesativados] = useState(false);
   const porPagina = 10;
 
   const linhasBase = useMemo<Linha[]>(() => {
@@ -67,6 +67,15 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
     return linhas.sort((a, b) => b.mes.localeCompare(a.mes) || a.nome.localeCompare(b.nome));
   }, [clientes, pagamentos]);
 
+  const alunosDesativados = (clientes as any[]).filter((c) => c.matricula_ativa === false && !c.excluido_em);
+  const resumoDesativados = alunosDesativados.map((c) => {
+    const pagamentosAluno = (pagamentos as any[]).filter((p) =>
+      p.status === "pago" &&
+      (String(p.aluno || "").trim().toLocaleLowerCase() === String(c.nome || "").trim().toLocaleLowerCase()
+       || String(p.cliente || "").trim().toLocaleLowerCase() === String(c.nome || "").trim().toLocaleLowerCase())
+    );
+    return { cliente: c, quantidade: pagamentosAluno.length, recebido: pagamentosAluno.reduce((s, p) => s + Number(p.valor || 0), 0) };
+  });
   const turmas = Array.from(new Set(linhasBase.map((l) => l.turma).filter((t) => t && t !== "—")));
   const meses = Array.from(new Set(linhasBase.map((l) => l.mes))).sort((a,b) => b.localeCompare(a));
   const filtrados = linhasBase.filter((l) =>
@@ -95,6 +104,13 @@ function FinanceiroMensalidades({ userId }: { userId: string }) {
         <div><h2 className="text-xl font-bold text-foreground">Mensalidades</h2><p className="mt-1 text-xs text-muted-foreground">Acompanhamento dos meses cadastrados para cada aluno e dos pagamentos registrados.</p></div>
         <button type="button" onClick={exportar} className="inline-flex items-center gap-2 rounded-xl border bg-card px-4 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"><Download className="h-4 w-4" />Exportar planilha</button>
       </div>
+      <section className="rounded-2xl border bg-card p-4">
+        <button type="button" onClick={() => setMostrarDesativados((v) => !v)} className="flex w-full items-center justify-between text-left">
+          <span><strong className="text-foreground">Alunos desativados</strong><span className="ml-2 rounded-full bg-muted px-2 py-1 text-xs">{alunosDesativados.length}</span><span className="mt-1 block text-xs text-muted-foreground">Veja o motivo da desativação e quanto já foi recebido de cada aluno.</span></span>
+          <span className="text-sm font-semibold text-primary-foreground">{mostrarDesativados ? "Ocultar" : "Abrir aba"}</span>
+        </button>
+        {mostrarDesativados && <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[40rem] text-left text-sm"><thead><tr className="border-b text-muted-foreground"><th className="px-3 py-2">Aluno</th><th className="px-3 py-2">Motivo da desativação</th><th className="px-3 py-2">Mensalidades recebidas</th><th className="px-3 py-2">Total recebido</th></tr></thead><tbody>{resumoDesativados.map(({cliente,quantidade,recebido})=><tr key={cliente.id} className="border-b last:border-0"><td className="px-3 py-3 font-semibold text-foreground">{cliente.nome}</td><td className="px-3 py-3 text-muted-foreground">{cliente.motivo_desativacao || "Não informado"}</td><td className="px-3 py-3">{quantidade}</td><td className="px-3 py-3 font-semibold">{brl(recebido)}</td></tr>)}</tbody></table>{!resumoDesativados.length&&<p className="py-6 text-center text-sm text-muted-foreground">Nenhum aluno desativado.</p>}</div>}
+      </section>
       <section className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border bg-card p-4"><div className="flex items-center gap-2 text-sm text-muted-foreground"><Wallet className="h-4 w-4"/>Valor recebido</div><p className="mt-2 text-2xl font-bold text-foreground">{brl(recebidos)}</p></div>
         <div className="rounded-2xl border bg-card p-4"><div className="flex items-center gap-2 text-sm text-muted-foreground"><CreditCard className="h-4 w-4"/>Total dos meses filtrados</div><p className="mt-2 text-2xl font-bold text-foreground">{brl(total)}</p></div>
