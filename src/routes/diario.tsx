@@ -126,7 +126,7 @@ function Diario({ userId }: { userId: string }) {
 
   if (!turmas.length && !modoTeste) return (
     <div className="grid gap-3 rounded-2xl border border-dashed bg-card px-4 py-10 text-center">
-      <p className="text-muted-foreground">Nenhuma turma cadastrada. Você pode abrir uma demonstração com alunos e frequências fictícias sem alterar os dados reais.</p>
+      <p className="text-muted-foreground">Nenhuma turma cadastrada. Abra a demonstração para visualizar a nova página de Presença com alunos e frequências fictícias, sem alterar os dados reais.</p>
       <button type="button" onClick={() => setModoTeste(true)} className={`${btnPrimario} mx-auto`}>Ver demonstração de presença</button>
     </div>
   );
