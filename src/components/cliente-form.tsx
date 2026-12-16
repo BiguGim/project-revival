@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Check, FileText, PlusCircle, Trash2 } from "lucide-react";
 import { ContratoModal } from "@/components/contrato-modal";
 import { ServicoForm } from "@/components/servico-form";
+import { ColegioForm } from "@/components/colegio-form";
 import { useFotoUrl } from "@/components/foto-aluno";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -78,6 +79,7 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
   };
   const [salvando, setSalvando] = useState(false);
   const [mostrarCadastroServico, setMostrarCadastroServico] = useState(false);
+  const [mostrarCadastroColegio, setMostrarCadastroColegio] = useState(false);
   const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null);
   useEffect(() => { setPortalRoot(document.body); }, []);
   const [contrato, setContrato] = useState<{ aluno: Tables<"clientes">; novo: boolean } | null>(null);
@@ -151,7 +153,7 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
                 <p className="mt-2 text-muted-foreground">{inicial ? cadastradoEm(inicial.created_at) : "Registradas automaticamente ao salvar."}</p>
               </div>
             </div>
-            <CampoColegio userId={userId} valor={colegio} onChange={setColegio} />
+            <CampoColegio userId={userId} valor={colegio} onChange={setColegio} onCadastrarNovo={() => setMostrarCadastroColegio(true)} />
             <label className="grid gap-1.5 text-sm font-medium text-foreground">
               Turma (horário)
               <select aria-label="Turma" value={turma} onChange={(e) => setTurma(e.target.value)} className={inputCls}>
@@ -276,6 +278,15 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
       </div>
       {contrato && <ContratoModal userId={userId} aluno={contrato.aluno} recemCadastrado={contrato.novo} onClose={() => { const novo = contrato.novo; setContrato(null); if (novo) navigate({ to: "/cadastros/clientes" }); }} />}
     </form>
+    {mostrarCadastroColegio && portalRoot && createPortal(
+      <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Cadastrar colégio">
+        <div className="my-auto w-full max-w-4xl rounded-3xl bg-background p-4 shadow-2xl sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-foreground">Novo colégio</h2><p className="text-sm text-muted-foreground">Cadastre o colégio e volte diretamente para o aluno.</p></div><button type="button" onClick={() => setMostrarCadastroColegio(false)} className="rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted">Fechar</button></div>
+          <ColegioForm onCancel={() => setMostrarCadastroColegio(false)} onSaved={(c) => { setMostrarCadastroColegio(false); setColegio(c.nome); void qc.invalidateQueries({ queryKey: ["colegios", userId] }); }} />
+        </div>
+      </div>,
+      portalRoot
+    )}
     {mostrarCadastroServico && portalRoot && createPortal(
       <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Cadastrar serviço">
         <div className="my-auto w-full max-w-4xl rounded-3xl bg-background p-4 shadow-2xl sm:p-6">
