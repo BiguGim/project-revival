@@ -1,0 +1,1 @@
+ALTER TABLE public.professores ADD COLUMN IF NOT EXISTS foto text NOT NULL DEFAULT '';
