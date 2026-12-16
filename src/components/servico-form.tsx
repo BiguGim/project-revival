@@ -35,6 +35,7 @@ export function ServicoForm({ userId, inicial, onSaved, onCancel }: { userId: st
     setSalvando(false);
     if (r.error) return setErro("Não foi possível salvar o serviço. Tente de novo.");
     await qc.invalidateQueries({ queryKey: ["servicos"] });
+    if (onSaved && !inicial && r.data) { onSaved(r.data as Tables<"servicos">); return; }
     navigate({ to: "/cadastros/servicos" });
   };
 
