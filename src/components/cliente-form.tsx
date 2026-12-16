@@ -272,5 +272,13 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
       </div>
       {contrato && <ContratoModal userId={userId} aluno={contrato.aluno} recemCadastrado={contrato.novo} onClose={() => { const novo = contrato.novo; setContrato(null); if (novo) navigate({ to: "/cadastros/clientes" }); }} />}
     </form>
+    {mostrarCadastroServico && (
+      <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/60 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Cadastrar serviço">
+        <div className="my-auto w-full max-w-4xl rounded-3xl bg-background p-4 shadow-2xl sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-lg font-bold text-foreground">Novo serviço</h2><p className="text-sm text-muted-foreground">Cadastre o serviço e volte diretamente para o aluno.</p></div><button type="button" onClick={() => setMostrarCadastroServico(false)} className="rounded-full px-3 py-2 text-sm text-muted-foreground hover:bg-muted">Fechar</button></div>
+          <ServicoForm userId={userId} onCancel={() => setMostrarCadastroServico(false)} onSaved={(s) => { setMostrarCadastroServico(false); setServicoId(s.id); setServicoNome(s.nome); setValorMensal(num(Number(s.valor))); void qc.invalidateQueries({ queryKey: ["servicos", userId] }); }} />
+        </div>
+      </div>
+    )}
   );
 }
