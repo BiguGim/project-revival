@@ -11,7 +11,6 @@ import { QrCode, CreditCard, Banknote, Paperclip, Plus, X, CalendarDays, Trash2,
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { SignInForm } from "@/components/sign-in-form";
-import { AccountControls } from "@/components/account-controls";
 import { CalendarioAgenda } from "@/components/calendario-agenda";
 import { extrairComprovante } from "@/lib/extrair.functions";
 import { MenuPrincipal } from "@/components/menu-principal";
@@ -135,7 +134,6 @@ function Painel({ userId }: { userId: string }) {
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Painel</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <AccountControls perfil />
             <BotaoAniversarios lista={niver} />
             <div className="relative">
               <button aria-label="Atrasados" onClick={() => setSino(!sino)} className={`relative rounded-full border bg-card p-3 ${atrasados.length ? "text-destructive" : "text-muted-foreground"}`}>
