@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, EyeOff, ImagePlus, Info, Printer, Settings2 } from "lucide-react";
+import { Check, Eye, EyeOff, ImagePlus, Info, Printer, Settings2, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PaginaInterna } from "@/components/pagina-interna";
 import { FichaPedagogica } from "@/components/ficha-pedagogica";
@@ -12,9 +12,9 @@ import { q } from "@/lib/consultas";
 import { diaAtivo, diasDoMes, mesAtual, referencia, rotuloTurmaDiario, totais } from "@/lib/diario";
 
 export const Route = createFileRoute("/diario")({
-  head: () => cabeca("Diário de Frequência"),
+  head: () => cabeca("Presença"),
   component: () => (
-    <PaginaInterna titulo="Diário de Frequência" trilha={[{ label: "Diário" }]}>
+    <PaginaInterna titulo="Presença" trilha={[{ label: "Presença" }]}>
       {(userId) => <Diario userId={userId} />}
     </PaginaInterna>
   ),
@@ -155,7 +155,7 @@ function Diario({ userId }: { userId: string }) {
           </dl>
         </header>
 
-        <h3 className="my-3 text-center text-sm font-bold uppercase tracking-wide text-foreground">Diário de Frequência</h3>
+        <h3 className="my-3 text-center text-sm font-bold uppercase tracking-wide text-foreground">Presença</h3>
 
         <table className="w-full border-collapse text-xs">
           <thead>
@@ -195,7 +195,7 @@ function Diario({ userId }: { userId: string }) {
                     const falta = fa.includes(d.dia);
                     return (
                       <td key={d.dia} className={`${celula} p-0 text-center`}>
-                        <button type="button" aria-label={`${a.nome}, dia ${d.dia}: ${falta ? "falta" : "presença"}`} onClick={() => alternarFalta(a.id, d.dia)} className={`h-6 w-full font-bold ${falta ? "text-destructive" : "text-foreground/70"} hover:bg-accent`}>{falta ? "F" : "•"}</button>
+                        <button type="button" aria-label={`${a.nome}, dia ${d.dia}: ${falta ? "falta" : "presença"}`} onClick={() => alternarFalta(a.id, d.dia)} className="flex h-7 w-full items-center justify-center hover:bg-accent"><span className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${falta ? "bg-red-500 text-white" : "bg-sky-500 text-white"}`}>{falta ? <X className="h-3 w-3" strokeWidth={3} /> : <Check className="h-3 w-3" strokeWidth={3} />}</span></button>
                       </td>
                     );
                   })}
@@ -240,7 +240,7 @@ function ConfigDiario({ userId, titulo, logoUrl, onSalvar, onFechar }: { userId:
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onFechar(); }}>
       <DialogContent className="sm:max-w-md">
-        <DialogHeader><DialogTitle>Configurações do diário</DialogTitle><DialogDescription>Logo e título que aparecem no cabeçalho e na impressão.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>Configurações da presença</DialogTitle><DialogDescription>Logo e título que aparecem no cabeçalho e na impressão.</DialogDescription></DialogHeader>
         <div className="grid gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-20 items-center justify-center rounded-xl border bg-muted">{previa ? <img src={previa} alt="Logo" className="max-h-full max-w-full object-contain" /> : <ImagePlus className="h-6 w-6 text-muted-foreground" />}</div>
