@@ -1,6 +1,9 @@
 import { Link, useRouterState, type LinkProps } from "@tanstack/react-router";
 import { useState } from "react";
-import { Gauge, AppWindow, CircleDollarSign, FileText, BarChart3, Settings, GraduationCap, ChevronDown, Clock, ClipboardCheck, NotebookPen, Menu, CalendarDays, Users } from "lucide-react";
+import { Gauge, AppWindow, CircleDollarSign, FileText, BarChart3, Settings, GraduationCap, ChevronDown, Clock, ClipboardCheck, NotebookPen, Menu, CalendarDays, Users, UserRound, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useSession } from "@/hooks/use-session";
+import { useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
@@ -84,6 +87,26 @@ function Navegacao({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
+function AcoesConta({ onNavigate }: { onNavigate: () => void }) {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const [erro, setErro] = useState("");
+  if (!session) return null;
+  return <div className="sidebar-account-actions">
+    <p className="sidebar-caption">Conta</p>
+    <Button variant="sidebar" asChild><Link to="/conta" onClick={onNavigate}><UserRound className="h-5 w-5" strokeWidth={1.6} /><span className="min-w-0 flex-1">Perfil</span></Link></Button>
+    <Button variant="sidebar" asChild><Link to="/administracao" onClick={onNavigate}><Settings className="h-5 w-5" strokeWidth={1.6} /><span className="min-w-0 flex-1">Ferramentas</span></Link></Button>
+    <Button variant="sidebar" onClick={async () => {
+      await router.options.context.queryClient.cancelQueries();
+      router.options.context.queryClient.clear();
+      const { error } = await supabase.auth.signOut();
+      if (error) setErro("Não foi possível sair.");
+      else await router.navigate({ to: "/", replace: true });
+    }}><LogOut className="h-5 w-5" strokeWidth={1.6} /><span className="min-w-0 flex-1">Sair</span></Button>
+    {erro && <p role="alert" className="px-3 text-xs text-destructive">{erro}</p>}
+  </div>;
+}
+
 export function MenuPrincipal() {
   const [aberto, setAberto] = useState(false);
   return (
@@ -91,6 +114,7 @@ export function MenuPrincipal() {
       <aside className="app-sidebar">
         <Marca />
         <Navegacao onNavigate={() => {}} />
+        <AcoesConta onNavigate={() => {}} />
       </aside>
       <div className="app-mobile-navigation">
         <Sheet open={aberto} onOpenChange={setAberto}>
@@ -99,6 +123,7 @@ export function MenuPrincipal() {
             <SheetTitle className="sr-only">Menu principal</SheetTitle>
             <Marca />
             <Navegacao onNavigate={() => setAberto(false)} />
+            <AcoesConta onNavigate={() => setAberto(false)} />
           </SheetContent>
         </Sheet>
         <Marca />
