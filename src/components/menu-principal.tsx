@@ -22,7 +22,7 @@ const ITENS: Item[] = [
     ],
   },
   { to: "/turmas", label: "Turmas", icon: Clock },
-  { to: "/diario", label: "Diário", icon: ClipboardCheck },
+  { to: "/diario", label: "Presença", icon: ClipboardCheck },
   { to: "/informacoes", label: "Informações / Desempenho", icon: NotebookPen },
   {
     label: "Financeiro", icon: CircleDollarSign, base: "/cobrancas",
