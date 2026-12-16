@@ -8,7 +8,7 @@ import { parseValor } from "@/lib/cobranca";
 
 const num = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
 
-export function ServicoForm({ userId, inicial }: { userId: string; inicial?: Tables<"servicos"> }) {
+export function ServicoForm({ userId, inicial, onSaved, onCancel }: { userId: string; inicial?: Tables<"servicos">; onSaved?: (servico: Tables<"servicos">) => void; onCancel?: () => void }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [nome, setNome] = useState(inicial?.nome ?? "");
@@ -31,7 +31,7 @@ export function ServicoForm({ userId, inicial }: { userId: string; inicial?: Tab
     e.preventDefault();
     setSalvando(true); setErro("");
     const reg = { nome: nome.trim(), valor: parseValor(valor), valor_fixo: fixo, disponivel, codigo_nbs: nbs };
-    const r = inicial ? await supabase.from("servicos").update(reg).eq("id", inicial.id) : await supabase.from("servicos").insert(reg);
+    const r = inicial ? await supabase.from("servicos").update(reg).eq("id", inicial.id) : await supabase.from("servicos").insert(reg).select().single();
     setSalvando(false);
     if (r.error) return setErro("Não foi possível salvar o serviço. Tente de novo.");
     await qc.invalidateQueries({ queryKey: ["servicos"] });
@@ -60,7 +60,7 @@ export function ServicoForm({ userId, inicial }: { userId: string; inicial?: Tab
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t pt-6">
           {erro && <p role="alert" className="mr-auto text-sm text-destructive">{erro}</p>}
-          <Link to="/cadastros/servicos" className={btnNeutro}>Cancelar</Link>
+          {onCancel ? <button type="button" onClick={onCancel} className={btnNeutro}>Cancelar</button> : <Link to="/cadastros/servicos" className={btnNeutro}>Cancelar</Link>}
           <button type="submit" disabled={salvando} className={btnPrimario}>{inicial ? "Salvar Serviço" : "Adicionar Serviço"}</button>
         </div>
       </form>
