@@ -7,7 +7,7 @@ import { resumoTurmas } from "@/lib/turmas";
 import { aniversariantes } from "@/lib/aniversario";
 import { BotaoAniversarios, FaixaAniversario } from "@/components/aniversarios";
 import { useServerFn } from "@tanstack/react-start";
-import { QrCode, CreditCard, Banknote, Paperclip, Plus, X, CalendarDays, Trash2, Wallet, Bell, Sparkles, Printer, Send, LogOut, Receipt, Loader2, UserRound } from "lucide-react";
+import { QrCode, CreditCard, Banknote, Paperclip, Plus, X, CalendarDays, Trash2, Wallet, Bell, Sparkles, Printer, Send, LogOut, Receipt, Loader2, UserRound, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { SignInForm } from "@/components/sign-in-form";
@@ -47,6 +47,7 @@ const labelTipo = (t: string) => TIPOS.find((x) => x.id === t)?.label ?? t;
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const dataBR = (d: string) => d.split("-").reverse().join("/");
 const hoje = () => new Date().toLocaleDateString("sv-SE");
+const PIN_PADRAO = "2006";
 const MODELO_INICIAL: Modelo = { corpo: MODELO_PADRAO, cidade: "São João de Meriti", assinatura: "Ensino Passo a Passo" };
 
 function Index() {
@@ -81,6 +82,10 @@ function Painel({ userId }: { userId: string }) {
   const [recibo, setRecibo] = useState<Pagamento | null>(null);
   const [filtro, setFiltro] = useState<Tipo | "todos">("todos");
   const [mesCarteira, setMesCarteira] = useState("");
+  const [valoresVisiveis, setValoresVisiveis] = useState(false);
+  const [pinAberto, setPinAberto] = useState(false);
+  const [pinDigitado, setPinDigitado] = useState("");
+  const [erroPin, setErroPin] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const { data: alunosTurmas = [] } = useQuery({
     queryKey: ["clientes-turmas", userId],
@@ -181,10 +186,17 @@ function Painel({ userId }: { userId: string }) {
         </section>
 
         <section className="mt-8 grid grid-cols-2 gap-2 md:grid-cols-4">
-          <div className="rounded-2xl bg-secondary p-5 text-secondary-foreground">
-            <Wallet className="h-5 w-5 opacity-70" />
-            <p className="mt-3 text-xs uppercase tracking-wider opacity-70">Total recebido dos alunos</p>
-            <p className="mt-1 text-2xl font-bold">{brl(total)}</p>
+          <div className="rounded-2xl bg-secondary p-3 text-secondary-foreground">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/20"><Wallet className="h-4 w-4 opacity-80" /></span>
+                <p className="text-xs uppercase tracking-wider opacity-80">Total recebido</p>
+              </div>
+              <button type="button" onClick={() => { if (valoresVisiveis) setValoresVisiveis(false); else { setPinAberto(true); setPinDigitado(""); setErroPin(""); } }} aria-label={valoresVisiveis ? "Ocultar valores" : "Mostrar valores"} className="shrink-0 rounded-lg p-2 hover:bg-background/15">
+                {valoresVisiveis ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+            <p className="mt-1 text-xl font-bold">{valoresVisiveis ? brl(total) : "••••••"}</p>
           </div>
           {TIPOS.map((t) => (
             <button key={t.id} onClick={() => setFiltro(filtro === t.id ? "todos" : t.id)}
@@ -193,10 +205,20 @@ function Painel({ userId }: { userId: string }) {
                 <span className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${t.cls}`}><t.icon className="h-4 w-4" /></span>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">{t.label}</p>
               </div>
-              <p className="mt-1 text-xl font-bold text-foreground">{brl(totais[t.id] ?? 0)}</p>
+              <p className="mt-1 text-xl font-bold text-foreground">{valoresVisiveis ? brl(totais[t.id] ?? 0) : "••••••"}</p>
             </button>
           ))}
         </section>
+        {pinAberto && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setPinAberto(false); }}>
+            <form className="w-full max-w-sm rounded-2xl border bg-card p-6 shadow-2xl" onSubmit={(e) => { e.preventDefault(); if (pinDigitado === PIN_PADRAO) { setValoresVisiveis(true); setPinAberto(false); setPinDigitado(""); setErroPin(""); } else setErroPin("PIN incorreto. Tente novamente."); }}>
+              <div className="mb-4 flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary-foreground"><LockKeyhole className="h-5 w-5" /></span><div><h2 className="font-bold text-foreground">Mostrar valores</h2><p className="text-xs text-muted-foreground">Digite seu PIN para revelar os saldos.</p></div></div>
+              <input autoFocus type="password" inputMode="numeric" maxLength={4} pattern="[0-9]{4}" value={pinDigitado} onChange={(e) => setPinDigitado(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="PIN de 4 dígitos" className="w-full rounded-xl border bg-background px-4 py-3 text-center text-lg tracking-[0.5em]" aria-label="PIN de acesso" />
+              {erroPin && <p role="alert" className="mt-2 text-sm text-destructive">{erroPin}</p>}
+              <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setPinAberto(false)} className="rounded-xl px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted">Cancelar</button><button type="submit" disabled={pinDigitado.length !== 4} className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">Desbloquear</button></div>
+            </form>
+          </div>
+        )}
 
         <section className="mt-4 rounded-3xl border bg-card p-5" aria-labelledby="titulo-carteiras">
           <div className="flex flex-wrap items-end justify-between gap-2">
