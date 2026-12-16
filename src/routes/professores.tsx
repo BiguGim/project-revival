@@ -124,7 +124,7 @@ function ListaProfessores({ userId }: { userId: string }) {
     if (String(p.id).startsWith("demo-")) return;
     if (!window.confirm(`Deseja realmente excluir o cadastro de ${p.nome}? Esta ação não poderá ser desfeita.`)) return;
     const { error } = await supabase.from("professores").delete().eq("id", p.id);
-    if (error) { setErro("Não foi possível excluir o professor."); return; }
+    if (error) { window.alert("Não foi possível excluir o professor. Tente novamente."); return; }
     await qc.invalidateQueries({ queryKey: ["professores", userId] });
   };
 
@@ -133,7 +133,7 @@ function ListaProfessores({ userId }: { userId: string }) {
       <div><h2 className="font-bold text-foreground">Lista de Professores</h2><p className="text-xs text-muted-foreground">{filtrados.length} professores encontrados</p></div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="relative w-full sm:w-64"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar professor" className="h-10 w-full rounded-full border bg-background pl-9 pr-4 text-sm outline-none focus:ring-2 focus:ring-primary" /></div>
-        <button type="button" onClick={() => { setErro(""); setNovoAberto(true); }} className={btnPrimario}><Plus className="mr-1 inline h-4 w-4" />Cadastrar professor</button>
+        <button type="button" onClick={() => { limparFormulario(); setNovoAberto(true); }} className={btnPrimario}><Plus className="mr-1 inline h-4 w-4" />Cadastrar professor</button>
       </div>
     </div>
     <div className="overflow-x-auto rounded-3xl border bg-card p-4 sm:p-6">
@@ -148,7 +148,7 @@ function ListaProfessores({ userId }: { userId: string }) {
       {filtrados.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">Nenhum professor encontrado.</p>}
       {demonstracao && <p className="mt-4 text-xs text-muted-foreground">Os nomes exibidos são demonstrativos. Ao cadastrar o primeiro professor, a lista passará a mostrar os cadastros reais.</p>}
     </div>
-    <Dialog open={novoAberto} onOpenChange={setNovoAberto}>
+    <Dialog open={novoAberto} onOpenChange={(aberto) => { setNovoAberto(aberto); if (!aberto) limparFormulario(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader><DialogTitle>{professorEditando ? "Alterar cadastro do professor" : "Cadastrar novo professor"}</DialogTitle><DialogDescription>Preencha os dados do professor seguindo o padrão do cadastro de alunos. Os campos de responsável, colégio e cobrança não se aplicam.</DialogDescription></DialogHeader>
         <form onSubmit={salvar} className="divide-y rounded-2xl border bg-card">
