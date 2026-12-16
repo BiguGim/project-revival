@@ -83,7 +83,7 @@ function ListaProfessores({ userId }: { userId: string }) {
     setErro("");
     let fotoPath = "";
     if (novaFoto) {
-      const path = `${userId}/${crypto.randomUUID()}-${novaFoto.name.replace(/[^\\w.-]/g, "_")}`;
+      const path = `${userId}/${crypto.randomUUID()}-${novaFoto.name.replace(/[^\w.-]/g, "_")}`;
       const up = await supabase.storage.from("fotos-alunos").upload(path, novaFoto);
       if (up.error) { setSalvando(false); return setErro("Não foi possível enviar a foto. Tente outra imagem (até 5 MB)."); }
       fotoPath = path;
