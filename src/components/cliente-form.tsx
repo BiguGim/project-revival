@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Camera, Check, FileText, PlusCircle, Trash2 } from "lucide-react";
 import { ContratoModal } from "@/components/contrato-modal";
+import { ServicoForm } from "@/components/servico-form";
 import { useFotoUrl } from "@/components/foto-aluno";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -74,7 +75,7 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
     if (id === servicoId) { setServicoId(""); setServicoNome(""); setValorMensal(""); setMeses([]); return; }
     setServicoId(id); setServicoNome(nomeServico); setValorMensal(num(valor));
   };
-  const [salvando, setSalvando] = useState(false);
+  const [salvando, setSalvando] = useState(false);\n  const [mostrarCadastroServico, setMostrarCadastroServico] = useState(false);
   const [contrato, setContrato] = useState<{ aluno: Tables<"clientes">; novo: boolean } | null>(null);
   const [erro, setErro] = useState("");
   const doc = perfil === "fisica" ? "CPF" : "CNPJ";
@@ -190,7 +191,7 @@ export function ClienteForm({ userId, inicial }: { userId: string; inicial?: Tab
         <h2 className="text-base font-bold text-foreground">Cobrança mensal</h2>
         <p className="mt-1 text-xs text-muted-foreground">Escolha em qual serviço este aluno entra, confira o valor e marque os meses que serão cobrados.</p>
         {opcoes.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Você ainda não tem serviços cadastrados. <Link to="/cadastros/servicos/novo" className="font-medium text-primary-foreground underline">Cadastrar um serviço</Link></p>
+          <div className="mt-3 rounded-xl border border-dashed p-4"><p className="text-sm text-muted-foreground">Você ainda não tem serviços cadastrados.</p><button type="button" onClick={() => setMostrarCadastroServico(true)} className="mt-2 font-medium text-primary-foreground underline">Cadastrar um serviço sem sair deste cadastro</button></div>
         ) : (
           <div role="group" aria-label="Serviço da cobrança mensal" className="mt-3 grid gap-2 sm:max-w-md">
             {opcoes.map((s) => {
