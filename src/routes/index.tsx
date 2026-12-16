@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/hooks/use-session";
 import { SignInForm } from "@/components/sign-in-form";
 import { AccountControls } from "@/components/account-controls";
+import { CalendarioAgenda } from "@/components/calendario-agenda";
 import { extrairComprovante } from "@/lib/extrair.functions";
 import { MenuPrincipal } from "@/components/menu-principal";
 import { lerGenero, type Genero } from "@/lib/genero";
@@ -22,6 +23,7 @@ import { BotaoWhatsApp } from "@/components/botao-whatsapp";
 import { clienteDoPagamento, linkCobranca } from "@/lib/whatsapp";
 import { chavePagamento, cobrancasVencidas } from "@/lib/envios";
 import { nomeMes } from "@/lib/mensalidade";
+import { agendaMensalidades } from "@/lib/agenda";
 import { alunosDoPagador, pagadorNovo } from "@/lib/pagadores";
 import { carteiraPorTitular, nomeCarteiraDoTitular, pagamentoDuplicado, DADOS_PIX_VAZIOS, normalizarDadosPix, temDadosPix, type DadosPix } from "@/lib/pix";
 
@@ -171,6 +173,8 @@ function Painel({ userId }: { userId: string }) {
           </div>
         </header>
 
+        <div className="mt-6 grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0">
         <FaixaAniversario lista={niver} />
 
         <section className="mt-6" aria-label="Resumo dos estudantes">
@@ -276,6 +280,8 @@ function Painel({ userId }: { userId: string }) {
             })}
           </ul>
         </section>
+          </div>
+          <CalendarioAgenda alunos={alunosTurmas} eventos={agendaMensalidades(alunosTurmas)} compacto demonstracao />
         </div>
       </div>
 
