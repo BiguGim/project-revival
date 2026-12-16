@@ -15,9 +15,9 @@ export type Database = {
   public: {
     Tables: {
       professores: {
-        Row: { codigo: string; created_at: string; data_nascimento: string | null; disciplina: string; email: string; enderecos: Json; id: string; nome: string; telefone: string; turmas: string; user_id: string }
-        Insert: { codigo?: string; created_at?: string; data_nascimento?: string | null; disciplina: string; email?: string; enderecos?: Json; id?: string; nome: string; telefone?: string; turmas?: string; user_id?: string }
-        Update: { codigo?: string; created_at?: string; data_nascimento?: string | null; disciplina?: string; email?: string; enderecos?: Json; id?: string; nome?: string; telefone?: string; turmas?: string; user_id?: string }
+        Row: { codigo: string; created_at: string; data_nascimento: string | null; disciplina: string; email: string; enderecos: Json; foto: string; id: string; nome: string; telefone: string; turmas: string; user_id: string }
+        Insert: { codigo?: string; created_at?: string; data_nascimento?: string | null; disciplina: string; email?: string; enderecos?: Json; foto?: string; id?: string; nome: string; telefone?: string; turmas?: string; user_id?: string }
+        Update: { codigo?: string; created_at?: string; data_nascimento?: string | null; disciplina?: string; email?: string; enderecos?: Json; foto?: string; id?: string; nome?: string; telefone?: string; turmas?: string; user_id?: string }
         Relationships: []
       }
       carnes: {
