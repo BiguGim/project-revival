@@ -3,8 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { q } from "@/lib/consultas";
 import { ResumoTurmas } from "@/components/resumo-turmas";
-import { CalendarioAgenda } from "@/components/calendario-agenda";
-import { agendaMensalidades } from "@/lib/agenda";
 import { resumoTurmas } from "@/lib/turmas";
 import { aniversariantes } from "@/lib/aniversario";
 import { BotaoAniversarios, FaixaAniversario } from "@/components/aniversarios";
@@ -128,7 +126,6 @@ function Painel({ userId }: { userId: string }) {
     <div className="min-h-screen bg-background">
       <MenuPrincipal />
       <div className="app-page-content px-4 py-8 sm:px-6">
-        <div className="dashboard-layout">
         <div className="min-w-0">
         <header className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
           <div className="min-w-0">
@@ -136,6 +133,7 @@ function Painel({ userId }: { userId: string }) {
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Pagamentos</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <AccountControls perfil />
             <BotaoAniversarios lista={niver} />
             <div className="relative">
               <button aria-label="Atrasados" onClick={() => setSino(!sino)} className={`relative rounded-full border bg-card p-3 ${atrasados.length ? "text-destructive" : "text-muted-foreground"}`}>
@@ -278,10 +276,6 @@ function Painel({ userId }: { userId: string }) {
             })}
           </ul>
         </section>
-        </div>
-        <div className="dashboard-agenda">
-          <CalendarioAgenda alunos={alunosTurmas} eventos={agendaMensalidades(alunosTurmas)} conta={<AccountControls perfil />} />
-        </div>
         </div>
       </div>
 
