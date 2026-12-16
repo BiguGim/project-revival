@@ -23,6 +23,13 @@ export const Route = createFileRoute("/diario")({
 type Faltas = Record<string, number[]>;
 type EstadoDiario = { sextas_ativas: number[]; faltas: Faltas; professores: string[] };
 const TITULO_PADRAO = "Reforço Escolar Passo a Passo";
+const ALUNOS_TESTE = [
+  { id: "teste-aluno-1", nome: "ANA TESTE" },
+  { id: "teste-aluno-2", nome: "BRUNO TESTE" },
+  { id: "teste-aluno-3", nome: "CARLA TESTE" },
+  { id: "teste-aluno-4", nome: "DIEGO TESTE" },
+  { id: "teste-aluno-5", nome: "ELISA TESTE" },
+];
 
 function Diario({ userId }: { userId: string }) {
   const qc = useQueryClient();
@@ -32,6 +39,7 @@ function Diario({ userId }: { userId: string }) {
   const turma = turmas.find((t) => t.id === turmaId) ?? turmas[0];
   const [config, setConfig] = useState(false);
   const [alunoInfo, setAlunoInfo] = useState<{ id: string; nome: string } | null>(null);
+  const [modoTeste, setModoTeste] = useState(false);
 
   const { data: cfg } = useQuery({
     queryKey: ["diario-config", userId],
@@ -93,6 +101,12 @@ function Diario({ userId }: { userId: string }) {
   });
 
   const dias = useMemo(() => diasDoMes(mes), [mes]);
+  const faltasTeste = useMemo(() => {
+    const letivos = dias.filter((d) => d.tipo !== "sabado" && d.tipo !== "domingo");
+    return Object.fromEntries(ALUNOS_TESTE.map((a, i) => [a.id, letivos.filter((_, j) => (j + i * 2) % 7 === 2).map((d) => d.dia)])) as Faltas;
+  }, [dias]);
+  const alunosVisiveis = modoTeste ? ALUNOS_TESTE : alunos;
+  const sextasVisiveis = modoTeste ? dias.filter((d) => d.tipo === "sexta").map((d) => d.dia) : estado.sextas_ativas;
   const mostrarProf = cfg?.mostrar_professores ?? true;
   const todosProf = turma?.professores?.length ? turma.professores : turma?.professor ? [turma.professor] : [];
   const profsVisiveis = estado.professores.filter((p) => todosProf.includes(p));
@@ -123,10 +137,13 @@ function Diario({ userId }: { userId: string }) {
           </select>
         </label>
         <div className="ml-auto flex flex-wrap gap-2">
+          <button type="button" aria-pressed={modoTeste} onClick={() => setModoTeste((v) => !v)} className={`${modoTeste ? btnPrimario : btnContorno} gap-2`}>{modoTeste ? "Sair dos dados de teste" : "Ver dados fictícios"}</button>
           <button type="button" onClick={() => setConfig(true)} className={`${btnNeutro} gap-2`}><Settings2 className="h-4 w-4" /> Configurações</button>
           <button type="button" onClick={() => window.print()} className={`${btnPrimario} gap-2`}><Printer className="h-4 w-4" /> Imprimir / PDF</button>
         </div>
       </div>
+
+      {modoTeste && <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-900">Modo de demonstração: alunos e frequências fictícios. Nada será salvo no cadastro real.</p>}
 
       <div className="sem-impressao flex flex-wrap items-center gap-2 text-sm">
         <button type="button" aria-pressed={mostrarProf} onClick={() => salvarCfg.mutate({ mostrar_professores: !mostrarProf })} className={`${btnContorno} gap-2 px-4 py-1.5`}>
@@ -170,8 +187,8 @@ function Diario({ userId }: { userId: string }) {
               {dias.map((d) => {
                 if (d.tipo === "sabado" || d.tipo === "domingo") return <th key={d.dia} title={`Dia ${d.dia}`} className={`${celula} w-6 bg-diario-fds font-semibold text-diario-fds-foreground`}>{d.tipo === "sabado" ? "S" : "D"}</th>;
                 if (d.tipo === "sexta") {
-                  const on = estado.sextas_ativas.includes(d.dia);
-                  return <th key={d.dia} className={`${celula} w-6 p-0`}><button type="button" aria-pressed={on} title={`Sexta, dia ${d.dia} — clique para ${on ? "desativar" : "ativar"}`} onClick={() => alternarSexta(d.dia)} className={`h-full w-full py-1 font-bold ${on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-accent"}`}>ST</button></th>;
+                  const on = sextasVisiveis.includes(d.dia);
+                  return <th key={d.dia} className={`${celula} w-6 p-0`}><button type="button" aria-pressed={on} title={`Sexta, dia ${d.dia} — clique para ${on ? "desativar" : "ativar"}`} onClick={() => !modoTeste && alternarSexta(d.dia)} disabled={modoTeste} className={`h-full w-full py-1 font-bold ${on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-accent"}`}>ST</button></th>;
                 }
                 return <th key={d.dia} className={`${celula} w-6 bg-muted py-1 font-semibold`}>{d.dia}</th>;
               })}
@@ -182,9 +199,9 @@ function Diario({ userId }: { userId: string }) {
             </tr>
           </thead>
           <tbody>
-            {alunos.map((a, i) => {
-              const fa = estado.faltas[a.id] ?? [];
-              const t = totais(dias, estado.sextas_ativas, fa);
+            {alunosVisiveis.map((a, i) => {
+              const fa = modoTeste ? (faltasTeste[a.id] ?? []) : (estado.faltas[a.id] ?? []);
+              const t = totais(dias, sextasVisiveis, fa);
               return (
                 <tr key={a.id} className="hover:bg-accent/40">
                   <td className={`${celula} text-center`}>{i + 1}</td>
@@ -195,7 +212,7 @@ function Diario({ userId }: { userId: string }) {
                     const falta = fa.includes(d.dia);
                     return (
                       <td key={d.dia} className={`${celula} p-0 text-center`}>
-                        <button type="button" aria-label={`${a.nome}, dia ${d.dia}: ${falta ? "falta" : "presença"}`} onClick={() => alternarFalta(a.id, d.dia)} className="flex h-7 w-full items-center justify-center hover:bg-accent"><span className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${falta ? "bg-red-500 text-white" : "bg-sky-500 text-white"}`}>{falta ? <X className="h-3 w-3" strokeWidth={3} /> : <Check className="h-3 w-3" strokeWidth={3} />}</span></button>
+                        <button type="button" aria-label={`${a.nome}, dia ${d.dia}: ${falta ? "falta" : "presença"}`} onClick={() => !modoTeste && alternarFalta(a.id, d.dia)} disabled={modoTeste} className="flex h-7 w-full items-center justify-center hover:bg-accent disabled:cursor-default"><span className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${falta ? "bg-red-500 text-white" : "bg-sky-500 text-white"}`}>{falta ? <X className="h-3 w-3" strokeWidth={3} /> : <Check className="h-3 w-3" strokeWidth={3} />}</span></button>
                       </td>
                     );
                   })}
@@ -207,7 +224,7 @@ function Diario({ userId }: { userId: string }) {
                 </tr>
               );
             })}
-            {!alunos.length && <tr><td colSpan={dias.length + 7} className={`${celula} py-6 text-center text-muted-foreground`}>Nenhum aluno nesta turma.</td></tr>}
+            {!alunosVisiveis.length && <tr><td colSpan={dias.length + 7} className={`${celula} py-6 text-center text-muted-foreground`}>Nenhum aluno nesta turma.</td></tr>}
           </tbody>
         </table>
         <p className="mt-6 hidden text-xs print:block">Data: ____/____/______ &nbsp;&nbsp;&nbsp; Assinatura do(a) professor(a): ______________________________</p>
