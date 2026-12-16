@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Users, CalendarRange, CalendarDays } from "lucide-react";
+import { Users } from "lucide-react";
 import type { resumoTurmas } from "@/lib/turmas";
 import { FiguraEstudante } from "@/components/figuras-estudantes";
 import { diaAtivo, diasDoMes } from "@/lib/diario";
@@ -93,14 +93,18 @@ export function ResumoTurmas({ r, alunos, diarios, valoresVisiveis }: { r: Retur
           <p className="mt-1 text-2xl font-bold">{r.turmas.length}</p>
           <p className="mt-1 text-xs">Turmas cadastradas</p>
         </div>
-        <div className="rounded-2xl bg-secondary p-5 text-secondary-foreground">
-          <CalendarDays className="h-5 w-5" />
-          <p className="mt-3 text-xs uppercase tracking-wider">Esperado por mês</p>
+        <div className="rounded-2xl bg-secondary p-3 text-secondary-foreground">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/20 text-sm font-bold">R$</span>
+            <p className="text-xs uppercase tracking-wider">Esperado por mês</p>
+          </div>
           <p className="mt-1 text-2xl font-bold">{valoresVisiveis ? brl(r.mensal) : "••••••"}</p>
         </div>
-        <div className="rounded-2xl bg-accent p-5 text-accent-foreground">
-          <CalendarRange className="h-5 w-5" />
-          <p className="mt-3 text-xs uppercase tracking-wider">Esperado no ano</p>
+        <div className="rounded-2xl bg-accent p-3 text-accent-foreground">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/20 text-sm font-bold">R$</span>
+            <p className="text-xs uppercase tracking-wider">Esperado no ano</p>
+          </div>
           <p className="mt-1 text-2xl font-bold">{valoresVisiveis ? brl(r.anual) : "••••••"}</p>
         </div>
       </div>
