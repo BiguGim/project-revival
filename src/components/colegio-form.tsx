@@ -29,6 +29,10 @@ export function ColegioForm({ inicial, onSaved, onCancel }: { inicial?: Tables<"
     setSalvando(false);
     if (r.error) return setErro("Não foi possível salvar o colégio. Tente de novo.");
     await qc.invalidateQueries({ queryKey: ["colegios"] });
+    if (onSaved && !inicial && r.data) {
+      onSaved(r.data);
+      return;
+    }
     navigate({ to: "/cadastros/colegios" });
   };
 
