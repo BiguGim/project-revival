@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, X, BookOpen, UserRound } from "lucide-react";
+import { Plus, Search, X, BookOpen, UserRound, Camera } from "lucide-react";
+import { FotoAluno } from "@/components/foto-aluno";
 import { supabase } from "@/integrations/supabase/client";
 import { PaginaInterna } from "@/components/pagina-interna";
 import { cabeca } from "@/lib/cabeca";
@@ -10,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { q } from "@/lib/consultas";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "data_nascimento" | "enderecos">;
+type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "data_nascimento" | "enderecos" | "foto">;
 type Endereco = { cep: string; endereco: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string; nome: string };
 const ENDERECO_VAZIO: Endereco = { cep: "", endereco: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "", nome: "" };
 
@@ -23,11 +24,11 @@ const DISCIPLINAS: { etapa: string; itens: string[] }[] = [
 ];
 
 const DEMONSTRACAO: Omit<Professor, "id">[] = [
-  { nome: "Prof.ª Elizabeth Johnson", email: "elizabeth@escola.edu", codigo: "SJ-ENG-123", disciplina: "Língua Inglesa e Literatura", turmas: "9A, 10B", telefone: "(21) 5555-0101", data_nascimento: "1985-04-12", enderecos: [{ ...ENDERECO_VAZIO, cep: "20000-000", endereco: "Rua das Flores", numero: "123", bairro: "Centro", cidade: "Rio de Janeiro", estado: "RJ" }] },
-  { nome: "Prof. Carlos Garcia", email: "carlos@escola.edu", codigo: "GRC-HIS-456", disciplina: "História", turmas: "8C, 11A", telefone: "(21) 5555-0102", data_nascimento: "1979-09-23", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Av. Brasil", numero: "456", bairro: "Centro", cidade: "Rio de Janeiro", estado: "RJ" }] },
-  { nome: "Prof.ª Angela Jackson", email: "angela@escola.edu", codigo: "JCK-MAT-789", disciplina: "Matemática", turmas: "7A, 12 AP", telefone: "(21) 5555-0103", data_nascimento: "1990-02-08", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua das Palmeiras", numero: "789", bairro: "Jardim", cidade: "Duque de Caxias", estado: "RJ" }] },
-  { nome: "Prof. Luís Rodrigues", email: "luis@escola.edu", codigo: "ROD-DRA-012", disciplina: "Artes Cênicas", turmas: "Clube de Teatro", telefone: "(21) 5555-0104", data_nascimento: "1988-11-30", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua do Ipê", numero: "12", bairro: "Centro", cidade: "Duque de Caxias", estado: "RJ" }] },
-  { nome: "Prof.ª Susan Chen", email: "susan@escola.edu", codigo: "CHN-SCI-345", disciplina: "Ciências", turmas: "8B, 9B", telefone: "(21) 5555-0105", data_nascimento: "1982-06-17", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua Birches", numero: "345", bairro: "Jardim", cidade: "Rio de Janeiro", estado: "RJ" }] },
+  { nome: "Prof.ª Elizabeth Johnson", email: "elizabeth@escola.edu", codigo: "SJ-ENG-123", disciplina: "Língua Inglesa e Literatura", turmas: "9A, 10B", telefone: "(21) 5555-0101", foto: "", data_nascimento: "1985-04-12", enderecos: [{ ...ENDERECO_VAZIO, cep: "20000-000", endereco: "Rua das Flores", numero: "123", bairro: "Centro", cidade: "Rio de Janeiro", estado: "RJ" }] },
+  { nome: "Prof. Carlos Garcia", email: "carlos@escola.edu", codigo: "GRC-HIS-456", disciplina: "História", turmas: "8C, 11A", telefone: "(21) 5555-0102", foto: "", data_nascimento: "1979-09-23", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Av. Brasil", numero: "456", bairro: "Centro", cidade: "Rio de Janeiro", estado: "RJ" }] },
+  { nome: "Prof.ª Angela Jackson", email: "angela@escola.edu", codigo: "JCK-MAT-789", disciplina: "Matemática", turmas: "7A, 12 AP", telefone: "(21) 5555-0103", foto: "", data_nascimento: "1990-02-08", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua das Palmeiras", numero: "789", bairro: "Jardim", cidade: "Duque de Caxias", estado: "RJ" }] },
+  { nome: "Prof. Luís Rodrigues", email: "luis@escola.edu", codigo: "ROD-DRA-012", disciplina: "Artes Cênicas", turmas: "Clube de Teatro", telefone: "(21) 5555-0104", foto: "", data_nascimento: "1988-11-30", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua do Ipê", numero: "12", bairro: "Centro", cidade: "Duque de Caxias", estado: "RJ" }] },
+  { nome: "Prof.ª Susan Chen", email: "susan@escola.edu", codigo: "CHN-SCI-345", disciplina: "Ciências", turmas: "8B, 9B", telefone: "(21) 5555-0105", foto: "", data_nascimento: "1982-06-17", enderecos: [{ ...ENDERECO_VAZIO, endereco: "Rua Birches", numero: "345", bairro: "Jardim", cidade: "Rio de Janeiro", estado: "RJ" }] },
 ];
 
 export const Route = createFileRoute("/professores")({
@@ -47,6 +48,8 @@ function ListaProfessores({ userId }: { userId: string }) {
   const [turma, setTurma] = useState("");
   const [telefone, setTelefone] = useState("");
   const [nascimento, setNascimento] = useState("");
+  const [novaFoto, setNovaFoto] = useState<File | null>(null);
+  const [previaFoto, setPreviaFoto] = useState("");
   const [enderecos, setEnderecos] = useState<Endereco[]>([ENDERECO_VAZIO]);
   const mudarEndereco = (i: number, campo: keyof Endereco, valor: string) => setEnderecos((lista) => lista.map((en, j) => j === i ? { ...en, [campo]: valor } : en));
   const [erro, setErro] = useState("");
@@ -78,14 +81,21 @@ function ListaProfessores({ userId }: { userId: string }) {
     if (horarios.length > 0 && !turma) return setErro("Selecione um horário/turma cadastrado.");
     setSalvando(true);
     setErro("");
+    let fotoPath = "";
+    if (novaFoto) {
+      const path = `${userId}/${crypto.randomUUID()}-${novaFoto.name.replace(/[^\\w.-]/g, "_")}`;
+      const up = await supabase.storage.from("fotos-alunos").upload(path, novaFoto);
+      if (up.error) { setSalvando(false); return setErro("Não foi possível enviar a foto. Tente outra imagem (até 5 MB)."); }
+      fotoPath = path;
+    }
     const { error } = await supabase.from("professores").insert({
       nome: nome.trim(), email: email.trim(), codigo: codigo.trim(),
-      disciplina: disciplinas.join(", "), turmas: turma, telefone: telefone.trim(), data_nascimento: nascimento || null, enderecos: enderecos.filter((en) => Object.values(en).some((v) => v.trim())),
+      disciplina: disciplinas.join(", "), turmas: turma, telefone: telefone.trim(), foto: fotoPath, data_nascimento: nascimento || null, enderecos: enderecos.filter((en) => Object.values(en).some((v) => v.trim())),
     });
     setSalvando(false);
     if (error) return setErro("Não foi possível salvar o professor. Verifique a conexão e tente novamente.");
     await qc.invalidateQueries({ queryKey: ["professores", userId] });
-    setNome(""); setEmail(""); setCodigo(""); setDisciplinas([]); setNovaDisciplina(""); setTurma(""); setTelefone(""); setNascimento(""); setEnderecos([ENDERECO_VAZIO]);
+    setNome(""); setEmail(""); setCodigo(""); setDisciplinas([]); setNovaDisciplina(""); setTurma(""); setTelefone(""); setNascimento(""); setNovaFoto(null); setPreviaFoto(""); setEnderecos([ENDERECO_VAZIO]);
     setNovoAberto(false);
   };
 
@@ -102,7 +112,7 @@ function ListaProfessores({ userId }: { userId: string }) {
       <table className="w-full min-w-[68rem] text-sm">
         <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina(s)</th><th className="px-3 py-3">Turma/horário</th><th className="px-3 py-3">Telefone</th><th className="rounded-r-lg px-3 py-3">Aniversário</th></tr></thead>
         <tbody>{filtrados.map((p) => <tr key={p.id} className="border-b last:border-0 text-muted-foreground hover:bg-muted/40">
-          <td className="px-3 py-3"><div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">{p.nome.split(" ").filter((x) => !["Prof.", "Prof.ª"].includes(x)).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</span><span><span className="block font-medium text-foreground">{p.nome}</span><span className="block text-xs">{p.email || "—"}</span></span></div></td>
+          <td className="px-3 py-3"><div className="flex items-center gap-3">{p.foto ? <FotoAluno path={p.foto} className="h-9 w-9" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">{p.nome.split(" ").filter((x) => !["Prof.", "Prof.ª"].includes(x)).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</span>}<span><span className="block font-medium text-foreground">{p.nome}</span><span className="block text-xs">{p.email || "—"}</span></span></div></td>
           <td className="px-3 py-3 font-medium text-foreground">{p.codigo || "—"}</td><td className="px-3 py-3">{p.disciplina}</td><td className="px-3 py-3">{p.turmas || "—"}</td><td className="px-3 py-3">{p.telefone || "—"}</td><td className="px-3 py-3">{p.data_nascimento ? new Date(`${p.data_nascimento}T12:00:00`).toLocaleDateString("pt-BR") : "—"}</td>
         </tr>)}</tbody>
       </table>
@@ -115,6 +125,13 @@ function ListaProfessores({ userId }: { userId: string }) {
         <form onSubmit={salvar} className="divide-y rounded-2xl border bg-card">
           <section className="space-y-4 p-5">
             <div className="flex items-center gap-2"><UserRound className="h-5 w-5 text-primary-foreground" /><h3 className="font-semibold text-foreground">Dados do professor</h3></div>
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-start">
+              <label className="flex h-28 w-28 shrink-0 cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-full border-2 border-dashed border-border bg-background text-center text-xs text-muted-foreground hover:bg-accent">
+                {previaFoto ? <img src={previaFoto} alt="Prévia da foto do professor" className="h-full w-full object-cover" /> : <><Camera className="h-7 w-7" />Adicionar foto</>}
+                <input type="file" accept="image/*" aria-label="Foto do professor" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (!f) return; if (!f.type.startsWith("image/")) { setErro("Selecione um arquivo de imagem."); return; } if (f.size > 5 * 1024 * 1024) { setErro("A foto deve ter até 5 MB."); return; } setNovaFoto(f); setPreviaFoto(URL.createObjectURL(f)); }} />
+              </label>
+              <div className="text-xs text-muted-foreground"><p className="font-semibold text-foreground">Foto do professor</p><p>Escolha uma imagem de até 5 MB.</p>{previaFoto && <button type="button" onClick={() => { setNovaFoto(null); setPreviaFoto(""); }} className="mt-2 text-destructive">Remover foto</button>}</div>
+            </div>
             <label className="block text-sm font-semibold text-foreground">Nome completo *<input required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome completo do professor" className={inputCls} /></label>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-semibold text-foreground">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="professor@escola.com" className={inputCls} /></label>
