@@ -43,17 +43,17 @@ const DATA_BASE = new Date(HOJE + "T12:00:00");
 const ISO = (d: Date) => d.toLocaleDateString("sv-SE");
 const DEMO_ALUNOS: AlunoDemo[] = NOMES.map((nome, i) => {
   const mes = new Date(DATA_BASE.getFullYear(), DATA_BASE.getMonth() - (i % 12), 1);
-  const diaVencimento = [5, 10, 15, 20, 25][i % 5];
+  const diaVencimento = [5, 10, 15, 20, 25][i % 5] ?? 5;
   const vencimento = ISO(new Date(mes.getFullYear(), mes.getMonth(), diaVencimento));
   const status: Status = vencimento > HOJE ? "Pendente" : vencimento < HOJE && i % 6 === 0 ? "Atrasado" : "Pago";
   const pagamento = status === "Pago" ? ISO(new Date(mes.getFullYear(), mes.getMonth(), Math.max(1, diaVencimento - (i % 3)))) : "—";
-  const t = TURMAS[i % TURMAS.length];
+  const t = TURMAS[i % TURMAS.length] ?? { turma: "", horario: "" };
   return {
-    id: i + 1, nome, responsavel: RESPONSAVEIS[i % RESPONSAVEIS.length],
+    id: i + 1, nome, responsavel: RESPONSAVEIS[i % RESPONSAVEIS.length] ?? "",
     email: "familia" + String(i + 1).padStart(2, "0") + "@exemplo.com",
     telefone: "(21) 9" + String(8100 + i).padStart(4, "0") + "-" + String(1000 + i * 7).slice(-4),
     turma: t.turma, horario: t.horario, valor: 130, vencimento,
-    pagamento, forma: FORMAS[i % FORMAS.length], status,
+    pagamento, forma: FORMAS[i % FORMAS.length] ?? "", status,
   };
 });
 

@@ -283,6 +283,7 @@ function Painel({ userId }: { userId: string }) {
           </div>
           <CalendarioAgenda alunos={alunosTurmas} eventos={agendaMensalidades(alunosTurmas)} compacto demonstracao />
         </div>
+        </div>
       </div>
 
       {form && <FormPagamento userId={userId} pagamentos={lista} inicial={form === "novo" ? null : form} onClose={() => setForm(null)}
@@ -598,3 +599,75 @@ function ReciboModal({ userId, pagamento, genero, modelo, onClose }: { userId: s
             <button onClick={() => setAba("modelo")} className={`rounded-full px-4 py-1.5 ${aba === "modelo" ? "bg-card shadow-sm" : "text-muted-foreground"}`}>Modelo do texto</button>
           </div>
           <button onClick={onClose} aria-label="Fechar" className="rounded-full p-2 hover:bg-muted"><X className="h-5 w-5" /></button>
+        </div>
+
+        {aba === "modelo" ? (
+          <div className="mt-5 space-y-3">
+            <p className="text-sm text-muted-foreground">Escreva os dizeres do recibo. Use <code>{"{cliente}"}</code> (responsável), <code>{"{aluno}"}</code>, <code>{"{valor}"}</code>, <code>{"{valor_extenso}"}</code>, <code>{"{data}"}</code> (dia do pagamento), <code>{"{mes_referencia}"}</code>, <code>{"{data_emissao}"}</code> e <code>{"{tipo}"}</code> — eles são preenchidos sozinhos. Coloque <code>**texto**</code> para negrito.</p>
+            <textarea value={m.corpo} onChange={(e) => setM({ ...m, corpo: e.target.value })} rows={8} className="w-full rounded-xl border bg-background p-3 text-sm outline-hidden focus:ring-2 focus:ring-primary" />
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-sm font-medium">Cidade<input value={m.cidade} onChange={(e) => setM({ ...m, cidade: e.target.value })} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
+              <label className="text-sm font-medium">Assinatura<input value={m.assinatura} onChange={(e) => setM({ ...m, assinatura: e.target.value })} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
+            </div>
+            <div>
+              <p className="text-sm font-medium">Carimbo / assinatura digital (azul)</p>
+              <div className="mt-1 grid grid-cols-3 gap-2 text-sm">
+                {([["nenhum", "Sem carimbo"], ["logo", "Com a logo"], ["nome", "Com o nome"]] as const).map(([id, rot]) => (
+                  <button key={id} type="button" aria-pressed={carimbo === id} onClick={() => setM({ ...m, carimbo: id })} className={`rounded-xl border-2 px-3 py-2 font-medium ${carimbo === id ? "border-primary bg-primary/10" : "border-border"}`}>{rot}</button>
+                ))}
+              </div>
+              {carimbo === "logo" && !empresa?.logoUrl && <p className="mt-1 text-xs text-muted-foreground">Envie a logo em Cadastros → Empresa; enquanto isso, o carimbo usa o nome.</p>}
+            </div>
+            <div className="flex items-center gap-3">
+              <button onClick={salvarModelo} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Gravar modelo</button>
+              <button onClick={() => setM({ ...MODELO_INICIAL })} className="text-sm text-muted-foreground">Restaurar padrão</button>
+              {salvo && <span className="text-sm text-primary-foreground">{salvo}</span>}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <label className="text-sm font-medium">Mês de referência<input type="month" value={referencia} onChange={(e) => e.target.value && setReferencia(e.target.value)} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
+              <label className="text-sm font-medium">Data da emissão<input type="date" value={emissao} onChange={(e) => e.target.value && setEmissao(e.target.value)} className="mt-1 w-full rounded-xl border bg-background px-3 py-2" /></label>
+            </div>
+            <div id="recibo-print" className="mt-4 rounded-xl border border-foreground/30 bg-document p-8 text-[15px] leading-relaxed text-document-foreground">
+              <div className="flex items-center justify-between gap-4 border-b border-black/20 pb-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  {empresa?.logoUrl && <img src={empresa.logoUrl} alt="" className="h-14 w-14 shrink-0 object-contain" />}
+                  <div className="min-w-0">
+                    <p className="truncate font-bold">{nomeEmpresa}</p>
+                    {empresa?.cnpj && <p className="text-xs text-document-foreground/60">CNPJ {empresa.cnpj}</p>}
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-lg border-2 border-black px-3 py-1 text-lg font-bold">{brl(pagamento.valor)}</span>
+              </div>
+              <h3 className="mt-5 text-center text-lg font-bold tracking-wide">RECIBO DE PAGAMENTO</h3>
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-black/5 p-3 text-xs">
+                <div><p className="text-document-foreground/60">Mês de referência</p><p className="font-semibold capitalize">{mesReferenciaExtenso(referencia)}</p></div>
+                <div><p className="text-document-foreground/60">Data do pagamento</p><p className="font-semibold">{dataBR(pagamento.data)}</p></div>
+                <div><p className="text-document-foreground/60">Data da emissão</p><p className="font-semibold">{dataBR(emissao)}</p></div>
+              </div>
+              <div className="mt-4 space-y-2">{corpo.split("\n").filter(Boolean).map((l, i) => <p key={i}><Negrito texto={l} /></p>)}</div>
+              <p className="mt-6 text-right">{m.cidade}, {dataExtenso(emissao)}</p>
+              <div className="relative mx-auto mt-14 w-2/3 border-t border-black/40 pt-2 text-center font-bold">
+                {carimbo !== "nenhum" && (
+                  <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 -rotate-6 flex-col items-center rounded-xl border-[3px] border-stamp px-4 py-1.5 text-stamp opacity-85" data-testid="carimbo">
+                    {carimbo === "logo" && empresa?.logoUrl ? <img src={empresa.logoUrl} alt="Carimbo" className="h-10 object-contain" style={{ filter: "grayscale(1) sepia(1) hue-rotate(185deg) saturate(6) brightness(0.7)" }} /> : <span className="text-sm font-extrabold uppercase tracking-wider">{nomeEmpresa}</span>}
+                    <span className="text-[10px] font-semibold uppercase">Recebido · {dataBR(pagamento.data)}</span>
+                  </div>
+                )}
+                {m.assinatura}
+              </div>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button onClick={enviar} className="inline-flex items-center justify-center gap-2 rounded-full bg-primary py-3 font-semibold text-primary-foreground"><Send className="h-4 w-4" /> Enviar ao responsável</button>
+              <button onClick={() => window.print()} className="inline-flex items-center justify-center gap-2 rounded-full border py-3 font-semibold"><Printer className="h-4 w-4" /> Imprimir / Salvar PDF</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const nomeMesCarteira = (m: string) => new Date(`${m}-15T12:00:00`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" }).replace(" de ", "/");

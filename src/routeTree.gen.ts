@@ -16,6 +16,7 @@ import { Route as ContaRouteImport } from './routes/conta'
 import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as InformacoesRouteImport } from './routes/informacoes'
 import { Route as NotaFiscalRouteImport } from './routes/nota-fiscal'
+import { Route as ProfessoresRouteImport } from './routes/professores'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as TurmasRouteImport } from './routes/turmas'
 import { Route as CadastrosEmpresaRouteImport } from './routes/cadastros/empresa'
@@ -73,6 +74,11 @@ const InformacoesRoute = InformacoesRouteImport.update({
 const NotaFiscalRoute = NotaFiscalRouteImport.update({
   id: '/nota-fiscal',
   path: '/nota-fiscal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfessoresRoute = ProfessoresRouteImport.update({
+  id: '/professores',
+  path: '/professores',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/diario': typeof DiarioRoute
   '/informacoes': typeof InformacoesRoute
   '/nota-fiscal': typeof NotaFiscalRoute
+  '/professores': typeof ProfessoresRoute
   '/relatorios': typeof RelatoriosRoute
   '/turmas': typeof TurmasRoute
   '/cadastros/empresa': typeof CadastrosEmpresaRoute
@@ -233,6 +240,7 @@ export interface FileRoutesByTo {
   '/diario': typeof DiarioRoute
   '/informacoes': typeof InformacoesRoute
   '/nota-fiscal': typeof NotaFiscalRoute
+  '/professores': typeof ProfessoresRoute
   '/relatorios': typeof RelatoriosRoute
   '/turmas': typeof TurmasRoute
   '/cadastros/empresa': typeof CadastrosEmpresaRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/diario': typeof DiarioRoute
   '/informacoes': typeof InformacoesRoute
   '/nota-fiscal': typeof NotaFiscalRoute
+  '/professores': typeof ProfessoresRoute
   '/relatorios': typeof RelatoriosRoute
   '/turmas': typeof TurmasRoute
   '/cadastros/empresa': typeof CadastrosEmpresaRoute
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
     | '/diario'
     | '/informacoes'
     | '/nota-fiscal'
+    | '/professores'
     | '/relatorios'
     | '/turmas'
     | '/cadastros/empresa'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/diario'
     | '/informacoes'
     | '/nota-fiscal'
+    | '/professores'
     | '/relatorios'
     | '/turmas'
     | '/cadastros/empresa'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/diario'
     | '/informacoes'
     | '/nota-fiscal'
+    | '/professores'
     | '/relatorios'
     | '/turmas'
     | '/cadastros/empresa'
@@ -397,6 +409,7 @@ export interface RootRouteChildren {
   DiarioRoute: typeof DiarioRoute
   InformacoesRoute: typeof InformacoesRoute
   NotaFiscalRoute: typeof NotaFiscalRoute
+  ProfessoresRoute: typeof ProfessoresRoute
   RelatoriosRoute: typeof RelatoriosRoute
   TurmasRoute: typeof TurmasRoute
   CadastrosEmpresaRoute: typeof CadastrosEmpresaRoute
@@ -471,6 +484,13 @@ declare module '@tanstack/react-router' {
       path: '/nota-fiscal'
       fullPath: '/nota-fiscal'
       preLoaderRoute: typeof NotaFiscalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/professores': {
+      id: '/professores'
+      path: '/professores'
+      fullPath: '/professores'
+      preLoaderRoute: typeof ProfessoresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorios': {
@@ -645,6 +665,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiarioRoute: DiarioRoute,
   InformacoesRoute: InformacoesRoute,
   NotaFiscalRoute: NotaFiscalRoute,
+  ProfessoresRoute: ProfessoresRoute,
   RelatoriosRoute: RelatoriosRoute,
   TurmasRoute: TurmasRoute,
   CadastrosEmpresaRoute: CadastrosEmpresaRoute,

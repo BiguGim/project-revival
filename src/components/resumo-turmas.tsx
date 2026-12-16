@@ -70,7 +70,7 @@ export function ResumoTurmas({ r, alunos, diarios }: { r: ReturnType<typeof resu
     const barras: { label: string; presentes: number; ausentes: number }[] = [];
     for (let i = 0; i < dias.length; i += passo) {
       const fatia = dias.slice(i, i + passo);
-      barras.push({ label: passo === 1 ? dataCurta(fatia[0].data) : dataCurta(fatia[0].data), presentes: fatia.reduce((s, d) => s + d.presentes, 0), ausentes: fatia.reduce((s, d) => s + d.ausentes, 0) });
+      barras.push({ label: dataCurta(fatia[0]?.data ?? ""), presentes: fatia.reduce((s, d) => s + d.presentes, 0), ausentes: fatia.reduce((s, d) => s + d.ausentes, 0) });
     }
     return { barras, presentes: dias.reduce((s, d) => s + d.presentes, 0), ausentes: dias.reduce((s, d) => s + d.ausentes, 0), de: iso(de), ate: iso(ate) };
   }, [alunos, diarios, periodo, turma, inicio, fim]);
@@ -148,7 +148,7 @@ export function ResumoTurmas({ r, alunos, diarios }: { r: ReturnType<typeof resu
               </div>)}
             </div>
           ) : <div className="flex h-40 items-center justify-center text-center text-sm text-muted-foreground">Ainda não há frequência registrada para este período.</div>}
-          {dados.barras.length > 0 && <div className="mt-1 flex justify-between gap-1 text-[10px] text-muted-foreground"><span>{dados.barras[0].label}</span><span>{dados.barras[dados.barras.length - 1].label}</span></div>}
+          {dados.barras.length > 0 && <div className="mt-1 flex justify-between gap-1 text-[10px] text-muted-foreground"><span>{dados.barras[0]?.label}</span><span>{dados.barras[dados.barras.length - 1]?.label}</span></div>}
           <div className="mt-4 flex flex-wrap items-end justify-between gap-3 border-t pt-3">
             <div><p className="text-xs text-muted-foreground">Frequência no período</p><p className="text-xl font-bold">{percentual}% <span className="text-xs font-normal text-muted-foreground">de presença</span></p></div>
             <p className="text-right text-xs text-muted-foreground">{dados.presentes.toLocaleString("pt-BR")} presenças · {dados.ausentes.toLocaleString("pt-BR")} faltas</p>
