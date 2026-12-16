@@ -286,6 +286,9 @@
 .app-page-content { min-width: 0; max-width: 76rem; margin-inline: auto; }
 .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 1.5rem 1.25rem; color: var(--sidebar-foreground); font-size: 0.9375rem; font-weight: 800; line-height: 1.45; }
 .sidebar-links { padding: 0.5rem 0.875rem 1.5rem; }
+.sidebar-account-actions { margin-top: auto; padding: 1rem 0.875rem 1.25rem; border-top: 1px solid var(--sidebar-border); }
+.sidebar-account-actions .sidebar-caption { margin-bottom: 0.75rem; }
+.sidebar-account-actions > button, .sidebar-account-actions > a { width: 100%; justify-content: flex-start; gap: 0.75rem; margin-bottom: 0.25rem; }
 .sidebar-caption { margin: 0.25rem 0.75rem 1rem; color: var(--muted-foreground); text-transform: uppercase; font-size: 0.6875rem; }
 .sidebar-link { width: 100%; min-height: 2.75rem; height: auto; justify-content: flex-start; gap: 0.75rem; padding: 0.75rem; margin-bottom: 0.25rem; white-space: normal; text-align: left; line-height: 1.5; font-weight: 500; color: var(--muted-foreground); border-radius: 0.375rem; }
 .sidebar-link:hover { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
