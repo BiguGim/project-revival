@@ -90,9 +90,9 @@ function Painel({ userId }: { userId: string }) {
   const { data: alunosTurmas = [] } = useQuery({
     queryKey: ["clientes-turmas", userId],
     queryFn: async () => {
-      const { data, error } = await supabase.from("clientes").select("id, nome, turma, mensalidade, data_nascimento, responsavel, telefone, celular, celulares, genero");
+      const { data, error } = await supabase.from("clientes").select("id, nome, turma, mensalidade, data_nascimento, responsavel, telefone, celular, celulares, genero, matricula_ativa, excluido_em");
       if (error) throw error;
-      return data;
+      return data.filter((a: any) => a.matricula_ativa !== false && !a.excluido_em);
     },
   });
   const { data: horarios = [] } = useQuery(q.turmas(userId));
