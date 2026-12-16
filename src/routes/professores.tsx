@@ -1,26 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Search, X } from "lucide-react";
+import { Plus, Search, X, BookOpen, UserRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PaginaInterna } from "@/components/pagina-interna";
 import { cabeca } from "@/lib/cabeca";
 import { btnNeutro, btnPrimario, inputCls } from "@/components/campos";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { q } from "@/lib/consultas";
 import type { Tables } from "@/integrations/supabase/types";
 
 type Professor = Pick<Tables<"professores">, "id" | "nome" | "email" | "codigo" | "disciplina" | "turmas" | "telefone" | "endereco">;
+
+const DISCIPLINAS: { etapa: string; itens: string[] }[] = [
+  { etapa: "Alfabetização e Educação Infantil", itens: ["Alfabetização", "Letramento", "Educação Infantil", "Pré-escola", "Psicomotricidade", "Literatura Infantil"] },
+  { etapa: "Ensino Fundamental — Anos Iniciais", itens: ["Língua Portuguesa", "Matemática", "Ciências", "História", "Geografia", "Arte", "Educação Física", "Inglês", "Ensino Religioso", "Informática Educativa", "Música", "Leitura e Produção Textual"] },
+  { etapa: "Ensino Fundamental — Anos Finais", itens: ["Língua Portuguesa", "Redação", "Literatura", "Matemática", "Álgebra", "Geometria", "Ciências", "Biologia", "Física", "Química", "História", "Geografia", "Geometria", "Arte", "Educação Física", "Inglês", "Espanhol", "Francês", "Ensino Religioso", "Filosofia", "Robótica", "Tecnologia e Inovação"] },
+  { etapa: "Ensino Médio", itens: ["Língua Portuguesa", "Redação", "Literatura", "Matemática", "Matemática Financeira", "Biologia", "Física", "Química", "História", "Geografia", "Filosofia", "Sociologia", "Inglês", "Espanhol", "Arte", "Educação Física", "Projeto de Vida", "Itinerários Formativos", "Empreendedorismo", "Programação", "Educação Financeira", "Atualidades"] },
+  { etapa: "Cursos e atividades complementares", itens: ["Libras", "Música", "Teatro", "Dança", "Artes Visuais", "Xadrez", " reforço escolar"] },
+];
+
 const DEMONSTRACAO: Omit<Professor, "id">[] = [
   { nome: "Prof.ª Elizabeth Johnson", email: "elizabeth@escola.edu", codigo: "SJ-ENG-123", disciplina: "Língua Inglesa e Literatura", turmas: "9A, 10B", telefone: "(21) 5555-0101", endereco: "Rua das Flores, 123 · Centro" },
   { nome: "Prof. Carlos Garcia", email: "carlos@escola.edu", codigo: "GRC-HIS-456", disciplina: "História", turmas: "8C, 11A", telefone: "(21) 5555-0102", endereco: "Av. Brasil, 456 · Centro" },
   { nome: "Prof.ª Angela Jackson", email: "angela@escola.edu", codigo: "JCK-MAT-789", disciplina: "Matemática", turmas: "7A, 12 AP", telefone: "(21) 5555-0103", endereco: "Rua das Palmeiras, 789" },
   { nome: "Prof. Luís Rodrigues", email: "luis@escola.edu", codigo: "ROD-DRA-012", disciplina: "Artes Cênicas", turmas: "Clube de Teatro", telefone: "(21) 5555-0104", endereco: "Rua do Ipê, 12" },
   { nome: "Prof.ª Susan Chen", email: "susan@escola.edu", codigo: "CHN-SCI-345", disciplina: "Ciências", turmas: "8B, 9B", telefone: "(21) 5555-0105", endereco: "Rua Birches, 345" },
-  { nome: "Prof. William Blake", email: "william@escola.edu", codigo: "THM-HIS-678", disciplina: "História", turmas: "10A, 11A", telefone: "(21) 5555-0106", endereco: "Rua Cedro, 678" },
-  { nome: "Prof.ª Emily Lee", email: "emily@escola.edu", codigo: "LEE-ENG-901", disciplina: "Inglês", turmas: "7B, 8A", telefone: "(21) 5555-0107", endereco: "Rua Walnut, 901" },
-  { nome: "Prof. Fernando Davis", email: "fernando@escola.edu", codigo: "HER-SPA-234", disciplina: "Espanhol", turmas: "Espanhol I, II", telefone: "(21) 5555-0108", endereco: "Rua Spruce, 234" },
-  { nome: "Prof.ª Laura Lopez", email: "laura@escola.edu", codigo: "LOP-MAT-567", disciplina: "Matemática", turmas: "7C, Pré-Álgebra", telefone: "(21) 5555-0109", endereco: "Rua Redwood, 567" },
-  { nome: "Prof. Daniel Kim", email: "daniel@escola.edu", codigo: "KIM-ART-890", disciplina: "Artes", turmas: "Arte I, II", telefone: "(21) 5555-0110", endereco: "Rua Fir, 890" },
 ];
 
 export const Route = createFileRoute("/professores")({
@@ -35,8 +40,9 @@ function ListaProfessores({ userId }: { userId: string }) {
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [codigo, setCodigo] = useState("");
-  const [disciplina, setDisciplina] = useState("");
-  const [turmas, setTurmas] = useState("");
+  const [disciplinas, setDisciplinas] = useState<string[]>([]);
+  const [novaDisciplina, setNovaDisciplina] = useState("");
+  const [turma, setTurma] = useState("");
   const [telefone, setTelefone] = useState("");
   const [endereco, setEndereco] = useState("");
   const [erro, setErro] = useState("");
@@ -49,25 +55,33 @@ function ListaProfessores({ userId }: { userId: string }) {
       return data;
     },
   });
+  const { data: horarios = [], isLoading: carregandoHorarios } = useQuery(q.turmas(userId));
   const demonstracao = cadastrados.length === 0;
-  const professores: Professor[] = demonstracao
-    ? DEMONSTRACAO.map((p, i) => ({ ...p, id: `demo-${i}` }))
-    : cadastrados;
+  const professores: Professor[] = demonstracao ? DEMONSTRACAO.map((p, i) => ({ ...p, id: `demo-${i}` })) : cadastrados;
   const filtrados = useMemo(() => professores.filter((p) => [p.nome, p.email, p.codigo, p.disciplina, p.turmas, p.telefone, p.endereco].join(" ").toLocaleLowerCase("pt-BR").includes(busca.toLocaleLowerCase("pt-BR"))), [professores, busca]);
+
+  const adicionarDisciplina = () => {
+    const valor = novaDisciplina.trim();
+    if (!valor) return;
+    setDisciplinas((atual) => atual.some((x) => x.toLocaleLowerCase("pt-BR") === valor.toLocaleLowerCase("pt-BR")) ? atual : [...atual, valor]);
+    setNovaDisciplina("");
+  };
 
   const salvar = async (e: FormEvent) => {
     e.preventDefault();
-    if (!nome.trim() || !disciplina.trim()) return setErro("Informe o nome e a disciplina do professor.");
+    if (!nome.trim()) return setErro("Informe o nome completo do professor.");
+    if (disciplinas.length === 0) return setErro("Selecione pelo menos uma disciplina.");
+    if (horarios.length > 0 && !turma) return setErro("Selecione um horário/turma cadastrado.");
     setSalvando(true);
     setErro("");
     const { error } = await supabase.from("professores").insert({
-      nome: nome.trim(), email: email.trim(), codigo: codigo.trim(), disciplina: disciplina.trim(),
-      turmas: turmas.trim(), telefone: telefone.trim(), endereco: endereco.trim(),
+      nome: nome.trim(), email: email.trim(), codigo: codigo.trim(),
+      disciplina: disciplinas.join(", "), turmas: turma, telefone: telefone.trim(), endereco: endereco.trim(),
     });
     setSalvando(false);
-    if (error) return setErro("Não foi possível cadastrar. Verifique a conexão e tente novamente.");
+    if (error) return setErro("Não foi possível salvar o professor. Verifique a conexão e tente novamente.");
     await qc.invalidateQueries({ queryKey: ["professores", userId] });
-    setNome(""); setEmail(""); setCodigo(""); setDisciplina(""); setTurmas(""); setTelefone(""); setEndereco("");
+    setNome(""); setEmail(""); setCodigo(""); setDisciplinas([]); setNovaDisciplina(""); setTurma(""); setTelefone(""); setEndereco("");
     setNovoAberto(false);
   };
 
@@ -83,7 +97,7 @@ function ListaProfessores({ userId }: { userId: string }) {
     <div className="overflow-x-auto rounded-3xl border bg-card p-4 sm:p-6">
       <div className="mb-4 flex items-center justify-between"><h3 className="text-sm font-semibold text-foreground">Todos os professores</h3>{demonstracao && <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Dados demonstrativos</span>}</div>
       <table className="w-full min-w-[68rem] text-sm">
-        <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina</th><th className="px-3 py-3">Turmas</th><th className="px-3 py-3">Telefone</th><th className="rounded-r-lg px-3 py-3">Endereço</th></tr></thead>
+        <thead><tr className="bg-sky-50 text-left text-slate-600 dark:bg-sky-950/50 dark:text-sky-100"><th className="rounded-l-lg px-3 py-3">Professor</th><th className="px-3 py-3">Código</th><th className="px-3 py-3">Disciplina(s)</th><th className="px-3 py-3">Turma/horário</th><th className="px-3 py-3">Telefone</th><th className="rounded-r-lg px-3 py-3">Endereço</th></tr></thead>
         <tbody>{filtrados.map((p) => <tr key={p.id} className="border-b last:border-0 text-muted-foreground hover:bg-muted/40">
           <td className="px-3 py-3"><div className="flex items-center gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-700">{p.nome.split(" ").filter((x) => !["Prof.", "Prof.ª"].includes(x)).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}</span><span><span className="block font-medium text-foreground">{p.nome}</span><span className="block text-xs">{p.email || "—"}</span></span></div></td>
           <td className="px-3 py-3 font-medium text-foreground">{p.codigo || "—"}</td><td className="px-3 py-3">{p.disciplina}</td><td className="px-3 py-3">{p.turmas || "—"}</td><td className="px-3 py-3">{p.telefone || "—"}</td><td className="px-3 py-3">{p.endereco || "—"}</td>
@@ -93,20 +107,44 @@ function ListaProfessores({ userId }: { userId: string }) {
       {demonstracao && <p className="mt-4 text-xs text-muted-foreground">Os nomes exibidos são demonstrativos. Ao cadastrar o primeiro professor, a lista passará a mostrar os cadastros reais.</p>}
     </div>
     <Dialog open={novoAberto} onOpenChange={setNovoAberto}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader><DialogTitle>Cadastrar novo professor</DialogTitle><DialogDescription>Preencha os dados para adicionar o professor à equipe.</DialogDescription></DialogHeader>
-        <form onSubmit={salvar} className="grid gap-4">
-          <label className="grid gap-1 text-sm font-semibold text-foreground">Nome completo *<input required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome do professor" className={inputCls} /></label>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm font-semibold text-foreground">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="professor@escola.com" className={inputCls} /></label>
-            <label className="grid gap-1 text-sm font-semibold text-foreground">Código / ID<input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Ex.: PROF-001" className={inputCls} /></label>
-            <label className="grid gap-1 text-sm font-semibold text-foreground">Disciplina *<input required value={disciplina} onChange={(e) => setDisciplina(e.target.value)} placeholder="Ex.: Matemática" className={inputCls} /></label>
-            <label className="grid gap-1 text-sm font-semibold text-foreground">Turmas<input value={turmas} onChange={(e) => setTurmas(e.target.value)} placeholder="Ex.: 7A, 8B" className={inputCls} /></label>
-            <label className="grid gap-1 text-sm font-semibold text-foreground">Telefone<input type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(21) 99999-9999" className={inputCls} /></label>
-            <label className="grid gap-1 text-sm font-semibold text-foreground">Endereço<input value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" className={inputCls} /></label>
-          </div>
-          {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
-          <div className="flex justify-end gap-2"><button type="button" onClick={() => setNovoAberto(false)} className={btnNeutro}><X className="mr-1 inline h-4 w-4" />Cancelar</button><button type="submit" disabled={salvando} className={btnPrimario}>{salvando ? "Salvando…" : "Salvar professor"}</button></div>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader><DialogTitle>Cadastrar novo professor</DialogTitle><DialogDescription>Preencha os dados do professor seguindo o padrão do cadastro de alunos. Os campos de responsável, colégio e cobrança não se aplicam.</DialogDescription></DialogHeader>
+        <form onSubmit={salvar} className="divide-y rounded-2xl border bg-card">
+          <section className="space-y-4 p-5">
+            <div className="flex items-center gap-2"><UserRound className="h-5 w-5 text-primary-foreground" /><h3 className="font-semibold text-foreground">Dados do professor</h3></div>
+            <label className="block text-sm font-semibold text-foreground">Nome completo *<input required autoFocus value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome completo do professor" className={inputCls} /></label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-semibold text-foreground">E-mail<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="professor@escola.com" className={inputCls} /></label>
+              <label className="block text-sm font-semibold text-foreground">Telefone do professor<input type="tel" value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="(21) 99999-9999" className={inputCls} /></label>
+              <label className="block text-sm font-semibold text-foreground">Código / ID<input value={codigo} onChange={(e) => setCodigo(e.target.value)} placeholder="Ex.: PROF-001" className={inputCls} /></label>
+              <label className="block text-sm font-semibold text-foreground">Endereço<input value={endereco} onChange={(e) => setEndereco(e.target.value)} placeholder="Rua, número, bairro" className={inputCls} /></label>
+            </div>
+          </section>
+          <section className="space-y-4 p-5">
+            <div className="flex items-center gap-2"><BookOpen className="h-5 w-5 text-primary-foreground" /><h3 className="font-semibold text-foreground">Disciplinas e horários</h3></div>
+            <div className="space-y-3">
+              <p className="text-sm font-semibold text-foreground">Disciplinas que leciona *</p>
+              {DISCIPLINAS.map((grupo) => <fieldset key={grupo.etapa} className="rounded-xl border p-3">
+                <legend className="px-1 text-sm font-semibold text-foreground">{grupo.etapa}</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {grupo.itens.map((item) => <label key={item} className="flex items-center gap-2 text-sm text-foreground"><input type="checkbox" checked={disciplinas.includes(item)} onChange={(e) => setDisciplinas((atual) => e.target.checked ? [...atual, item] : atual.filter((x) => x !== item))} className="h-4 w-4 accent-primary" />{item}</label>)}
+                </div>
+              </fieldset>)}
+              {disciplinas.filter((d) => !DISCIPLINAS.some((g) => g.itens.includes(d))).length > 0 && <div className="rounded-xl border p-3"><p className="mb-2 text-sm font-semibold text-foreground">Disciplinas adicionadas</p><div className="flex flex-wrap gap-2">{disciplinas.filter((d) => !DISCIPLINAS.some((g) => g.itens.includes(d))).map((d) => <button key={d} type="button" onClick={() => setDisciplinas((atual) => atual.filter((x) => x !== d))} className="rounded-full bg-primary/10 px-3 py-1 text-sm text-primary-foreground">{d} <X className="ml-1 inline h-3 w-3" /></button>)}</div></div>}
+              <div className="rounded-xl bg-muted/50 p-3">
+                <label className="block text-sm font-semibold text-foreground">Adicionar outra disciplina<input value={novaDisciplina} onChange={(e) => setNovaDisciplina(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); adicionarDisciplina(); } }} placeholder="Digite uma nova disciplina" className={inputCls} /></label>
+                <button type="button" onClick={adicionarDisciplina} className="mt-2 text-sm font-semibold text-primary-foreground hover:underline"><Plus className="mr-1 inline h-4 w-4" />Adicionar disciplina</button>
+              </div>
+              {disciplinas.length > 0 && <p className="text-xs text-muted-foreground">{disciplinas.length} disciplina(s) selecionada(s).</p>}
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-foreground">Turma / horário</label>
+              {carregandoHorarios ? <p className="text-sm text-muted-foreground">Carregando horários cadastrados…</p> : horarios.length === 0 ? <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Ainda não há horário cadastrado. Cadastre primeiro um horário na área <strong>Turmas</strong>; depois ele aparecerá aqui para seleção.</div> : <select value={turma} onChange={(e) => setTurma(e.target.value)} className={inputCls}><option value="">Selecione um horário cadastrado</option>{horarios.map((h) => <option key={h.id} value={h.rotulo}>{h.rotulo}{h.nome ? ` · ${h.nome}` : ""}</option>)}</select>}
+              <p className="text-xs text-muted-foreground">As opções são carregadas automaticamente dos horários já cadastrados no sistema.</p>
+            </div>
+          </section>
+          {erro && <p role="alert" className="p-4 text-sm font-medium text-destructive">{erro}</p>}
+          <div className="flex justify-end gap-2 p-5"><button type="button" onClick={() => setNovoAberto(false)} className={btnNeutro}><X className="mr-1 inline h-4 w-4" />Cancelar</button><button type="submit" disabled={salvando || carregandoHorarios} className={btnPrimario}>{salvando ? "Salvando…" : "Salvar professor"}</button></div>
         </form>
       </DialogContent>
     </Dialog>
