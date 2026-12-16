@@ -96,7 +96,7 @@ export function ResumoTurmas({ r, alunos, diarios, valoresVisiveis }: { r: Retur
         <div className="rounded-2xl bg-secondary p-3 text-secondary-foreground">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background/20 text-sm font-bold">R$</span>
-            <p className="text-xs uppercase tracking-wider">Esperado por mês</p>
+            <p className="text-xs uppercase tracking-wider">Esperado no mês</p>
           </div>
           <p className="mt-1 text-2xl font-bold">{valoresVisiveis ? brl(r.mensal) : "••••••"}</p>
         </div>
