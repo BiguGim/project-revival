@@ -2,8 +2,33 @@
   "version": "7",
   "dialect": "postgresql",
   "entries": [
-    { "idx": 0, "version": "7", "when": 1797374054059, "tag": "0000_restore_instituto_schema", "breakpoints": true },
-    { "idx": 1, "version": "7", "when": 1797374340069, "tag": "0001_claim_identity_static_updates", "breakpoints": true },
-    { "idx": 2, "version": "7", "when": 1797430000000, "tag": "0002_create_professores", "breakpoints": true }
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797374054059,
+      "tag": "0000_restore_instituto_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797374340069,
+      "tag": "0001_claim_identity_static_updates",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797430000000,
+      "tag": "0002_create_professores",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797431000000,
+      "tag": "0003_professores_aniversario_enderecos",
+      "breakpoints": true
+    }
   ]
 }
