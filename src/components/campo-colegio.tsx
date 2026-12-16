@@ -44,8 +44,6 @@ export function CampoColegio({ userId, valor, onChange, onCadastrarNovo }: { use
           {sugestoes.length === 0 && <p className="px-3 py-2 text-sm text-muted-foreground">{colegios.length === 0 ? "Nenhum colégio cadastrado ainda." : "Nenhum colégio cadastrado com esse nome."}</p>}
           <button type="button" onClick={() => { setAberto(false); onCadastrarNovo(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-primary-foreground hover:bg-accent">+ Cadastrar novo colégio sem sair do aluno</button>
         </div>
-      )}
-}
     </div>
   );
 }
